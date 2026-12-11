@@ -1,0 +1,158 @@
+# Batch 1: 10 brands. Facts and sources: docs/brand-verification.md (checked 2026-12-11).
+# outlet_source: atp:<spider> | locator:<module in pipeline/src/franchise_pipeline/fetchers> | osm:<Wikidata id> | csv:<file in data/manual>
+# Costs only where the franchisor publishes them; every cost needs cost_source_url + cost_as_of.
+brands:
+  # Quote "yes"/"no" for accepting_franchisees: unquoted YAML turns them into booleans.
+  - id: tealive
+    name: Tealive
+    category: Beverage
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    franchisor_company: Loob Holding
+    website: https://www.tealive.com.my/
+    # Support article (2023), not a franchise page: shown as such.
+    franchise_url: https://tealive.freshdesk.com/en/support/solutions/articles/153000091021-how-can-i-join-tealive-as-a-franchisee-in-malaysia-
+    initial_capital_min: 400000
+    initial_capital_max: 650000
+    cost_source_url: https://tealive.freshdesk.com/en/support/solutions/articles/153000091021-how-can-i-join-tealive-as-a-franchisee-in-malaysia-
+    cost_as_of: 2023-11-27
+    wikidata_id: Q95722097
+    outlet_source: locator:tealive
+    sources:
+      - https://www.tealive.com.my/outlets/
+      - https://tealive.freshdesk.com/en/support/solutions/articles/153000091021-how-can-i-join-tealive-as-a-franchisee-in-malaysia-
+
+  - id: mixue
+    name: Mixue
+    category: Beverage
+    origin: china
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: http://www.mixuemalaysia.com/
+    franchise_url: http://www.mixuemalaysia.com/cooperation
+    wikidata_id: Q107406476
+    outlet_source: osm:Q107406476
+    sources:
+      - http://www.mixuemalaysia.com/cooperation
+      - https://www.wikidata.org/wiki/Q107406476
+
+  - id: marrybrown
+    name: Marrybrown
+    category: Fast food
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://marrybrown.com/
+    franchise_url: https://marrybrown.com/corporate/franchise-opportunities/
+    franchise_fee_min: 150000
+    franchise_fee_max: 150000
+    initial_capital_min: 800000
+    initial_capital_max: 1000000
+    royalty_pct: 4
+    cost_source_url: https://marrybrown.com/corporate/franchise-opportunities/
+    cost_as_of: 2026-12-11
+    wikidata_id: Q3380773
+    outlet_source: locator:marrybrown
+    sources:
+      - https://marrybrown.com/location/
+      - https://marrybrown.com/corporate/franchise-opportunities/
+
+  - id: secret-recipe
+    name: Secret Recipe
+    category: Restaurant & cafe
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: unknown
+    website: https://www.secretrecipe.com.my/
+    wikidata_id: Q7444079
+    outlet_source: locator:secret_recipe
+    sources:
+      - https://www.secretrecipe.com.my/restaurants-cafes
+      - https://www.matrade.gov.my/en/source-from-malaysia/directories/malaysian-brands/franchise/secret-recipe
+
+  - id: 7-eleven
+    name: 7-Eleven Malaysia
+    category: Convenience store
+    origin: international
+    franchise_model: mixed
+    accepting_franchisees: "yes"
+    franchisor_company: 7-Eleven Malaysia Holdings
+    website: https://www.7eleven.com.my/
+    franchise_url: https://www.7eleven.com.my/franchise-franchis7e/
+    wikidata_id: Q259340
+    outlet_source: locator:seven_eleven
+    sources:
+      - https://www.7eleven.com.my/store-locator/
+      - https://www.7eleven.com.my/franchise-franchis7e/
+
+  - id: familymart
+    name: FamilyMart
+    category: Convenience store
+    origin: international
+    franchise_model: master_franchise_only
+    accepting_franchisees: "no"
+    franchisor_company: QL Resources (master franchise)
+    website: https://familymart.com.my/
+    wikidata_id: Q11247682
+    outlet_source: atp:familymart_my
+    sources:
+      - https://github.com/alltheplaces/alltheplaces/blob/master/locations/spiders/familymart_my.py
+
+  - id: q-dees
+    name: Q-dees
+    category: Education
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://www.q-dees.com/
+    franchise_url: https://www.q-dees.com/franchise/
+    outlet_source: locator:q_dees
+    sources:
+      - https://www.q-dees.com/centre/
+      - https://www.q-dees.com/franchise/
+
+  - id: cleanpro
+    name: Cleanpro
+    category: Laundry
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://www.cleanpro.asia/
+    franchise_url: https://www.cleanpro.asia/own-a-cleanpro-franchise/
+    outlet_source: locator:cleanpro
+    sources:
+      - https://www.cleanpro.asia/locate-outlets/
+      - https://www.cleanpro.asia/own-a-cleanpro-franchise/
+
+  - id: focus-point
+    name: Focus Point
+    category: Optical
+    origin: local
+    franchise_model: mixed
+    accepting_franchisees: "yes"
+    franchisor_company: Focus Point Holdings Berhad
+    website: https://www.focus-point.com.my/
+    franchise_url: https://www.focus-point.com.my/franchise-opportunities/
+    initial_capital_min: 300000
+    initial_capital_max: 480000
+    cost_source_url: https://www.focus-point.com.my/franchise-opportunities/
+    cost_as_of: 2026-12-11
+    outlet_source: locator:focus_point
+    sources:
+      - https://www.focus-point.com.my/store-locator/
+      - https://www.focus-point.com.my/franchise-opportunities/
+
+  - id: anytime-fitness
+    name: Anytime Fitness
+    category: Fitness
+    origin: international
+    franchise_model: mixed
+    accepting_franchisees: unknown
+    website: https://www.anytimefitness.com/en-my
+    wikidata_id: Q4778364
+    outlet_source: atp:anytime_fitness
+    options:
+      country: MY
+    sources:
+      - https://github.com/alltheplaces/alltheplaces/blob/master/locations/spiders/anytime_fitness.py
