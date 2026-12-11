@@ -29,6 +29,14 @@ Franchise Map Malaysia: a map of every outlet of franchise brands in Malaysia, f
   - At the end of a working session → add or extend today's note in `docs/log/`.
 - **Links in docs:** normal relative Markdown links, not `[[wikilinks]]`, so GitHub renders them.
 
+## Superpowers plugin (if enabled): project preferences
+- **Specs and plans:** save design docs to `docs/superpowers/specs/` and plans to `docs/superpowers/plans/` (inside the wiki vault).
+- **Skip brainstorming when the issue is already the spec:** if the GitHub issue has acceptance criteria and links to the design, read those instead of re-asking settled questions. Brainstorm only what the issue leaves open.
+- **Execution:** default to `executing-plans` (inline, one review at the end) to keep token use low. Use `subagent-driven-development` only when the user asks.
+- **Worktrees:** fine to use one per issue; name the branch `<issue#>-short-name`.
+- **Finishing:** offer a PR with `Closes #<n>`; never merge or push to `main` without the user's yes.
+- **Don't combine with ponytail:** Superpowers is the process when it's enabled.
+
 ## Hard rules
 - **Secrets:** never commit them (Neon URL, deploy hook, keys). Use a git-ignored `.env` locally, and GitHub, Render or Vercel secrets in the cloud.
 - **Scraping:**

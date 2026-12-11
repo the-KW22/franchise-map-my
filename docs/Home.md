@@ -29,6 +29,9 @@ One note per working day in [`log/`](log/), from [the dev log template](template
 
 - [2026-12-11](log/2026-12-11.md): planning finished, repo and board set up
 
+## Specs and plans (Superpowers)
+When the Superpowers plugin is on, design docs go in [`superpowers/specs/`](superpowers/specs/) and implementation plans in [`superpowers/plans/`](superpowers/plans/), one file per issue: `YYYY-MM-DD-<issue#>-<name>.md`.
+
 ## Templates
 - [ADR](templates/ADR.md): for a decision.
 - [Dev log](templates/Dev%20log.md): for a working day.
