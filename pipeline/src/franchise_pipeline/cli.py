@@ -1,0 +1,155 @@
+"""pipeline fetch | normalise | load | merge | run | report"""
+
+from __future__ import annotations
+
+import json
+
+import typer
+
+from . import load, merge, report, runner
+from .brands import load_brands, select_brands
+from .config import load_settings
+from .db import connect
+from .fetchers import FetchContext
+from .geocode import DbCache, Geocoder, MemoryCache
+from .http import PoliteClient
+from .models import CleanOutlet, RawOutlet
+
+app = typer.Typer(
+    help="Franchise Map pipeline: fetch -> normalise -> load -> merge -> report.",
+    no_args_is_help=True,
+)
+
+BrandsOpt = typer.Option(None, "--brands", "-b", help="Comma-separated brand ids (default: all).")
+RunOpt = typer.Option(..., "--run-id", "-r", help="The run folder under data/raw/.")
+
+
+def _brands(arg: str | None):
+    settings = load_settings()
+    try:
+        return settings, select_brands(
+            load_brands(settings.brands_file), arg.split(",") if arg else None
+        )
+    except ValueError as e:
+        raise typer.BadParameter(str(e)) from e
+
+
+@app.command()
+def fetch(brands: str = BrandsOpt, run_id: str = typer.Option(None, "--run-id", "-r")):
+    """Download each brand's outlets into data/raw/<run-id>/ (no database needed)."""
+    settings, selected = _brands(brands)
+    run_id = run_id or runner.new_run_label()
+    run_dir = settings.raw_dir / run_id
+    client = PoliteClient(run_id, settings.raw_dir)
+    ctx = FetchContext(client=client, manual_dir=settings.manual_dir)
+    failed = 0
+    for b in selected:
+        try:
+            raws = runner.fetch_brand(b, client, ctx, run_dir)
+            runner.save_models(run_dir / f"{b.id}.outlets.json", raws)
+            typer.echo(f"{b.id}: {len(raws)} outlets")
+        except Exception as e:  # noqa: BLE001
+            failed += 1
+            typer.echo(f"{b.id}: FAILED {type(e).__name__}: {e}", err=True)
+    client.close()
+    typer.echo(f"run id: {run_id}")
+    raise typer.Exit(1 if failed else 0)
+
+
+@app.command()
+def normalise(brands: str = BrandsOpt, run_id: str = RunOpt, geocode: bool = True):
+    """Clean, bounds-check and geocode the fetched outlets (cache in the database if reachable)."""
+    settings, selected = _brands(brands)
+    run_dir = settings.raw_dir / run_id
+    conn = connect(settings) if (geocode and settings.database_url) else None
+    geocoder = Geocoder(DbCache(conn) if conn else MemoryCache()) if geocode else None
+    for b in selected:
+        src = run_dir / f"{b.id}.outlets.json"
+        if not src.exists():
+            typer.echo(f"{b.id}: no fetched file, skipped")
+            continue
+        raws = runner.read_models(src, RawOutlet)
+        norm = runner.normalise_brand(b, raws, geocoder)
+        runner.save_models(run_dir / f"{b.id}.clean.json", norm.rows)
+        (run_dir / f"{b.id}.normalise.json").write_text(
+            json.dumps(runner.brand_entry(len(raws), norm))
+        )
+        typer.echo(f"{b.id}: kept {len(norm.rows)} of {len(raws)} ({norm.geocoded} geocoded, "
+                   f"{norm.outside_malaysia} outside Malaysia, {norm.geocode_failed} failed to geocode)")  # fmt: skip
+
+
+@app.command("load")
+def load_cmd(brands: str = BrandsOpt, run_id: str = RunOpt):
+    """Create a pipeline run and load the normalised outlets into staging_outlets."""
+    settings, selected = _brands(brands)
+    run_dir = settings.raw_dir / run_id
+    with connect(settings) as conn:
+        load.sync_brands(conn, selected)
+        db_run = load.start_run(conn)
+        results = {}
+        for b in selected:
+            src = run_dir / f"{b.id}.clean.json"
+            if not src.exists():
+                typer.echo(f"{b.id}: no normalised file, skipped")
+                continue
+            n = load.load_staging(conn, db_run, runner.read_models(src, CleanOutlet))
+            stats = json.loads((run_dir / f"{b.id}.normalise.json").read_text())
+            results[b.id] = {"status": "ok", "error": None, **stats}
+            typer.echo(f"{b.id}: {n} rows staged")
+        conn.execute(
+            "UPDATE pipeline_runs SET brand_results = %s WHERE id = %s",
+            (json.dumps(results), db_run),
+        )
+        conn.commit()
+    (run_dir / "db_run").write_text(str(db_run))
+    typer.echo(f"database run id: {db_run}")
+
+
+@app.command("merge")
+def merge_cmd(run: int = typer.Option(..., "--run", help="Database run id printed by `load`.")):
+    """Merge a loaded run into outlets and print the run report."""
+    settings = load_settings()
+    with connect(settings) as conn:
+        row = conn.execute(
+            "SELECT started_at, brand_results FROM pipeline_runs WHERE id = %s", (run,)
+        ).fetchone()
+        if row is None:
+            raise typer.BadParameter(f"no run {run}")
+        results = row[1]
+        for brand_id, r in results.items():
+            m = merge.merge_brand(conn, run, brand_id)
+            r.update({k: v for k, v in m.as_dict().items() if k != "status"})
+            r["status"] = m.status
+        status = report.overall_status(results)
+        load.finish_run(conn, run, status, results)
+    typer.echo(report.render(run, status, results))
+    raise typer.Exit(report.exit_code(results))
+
+
+@app.command("run")
+def run_cmd(
+    brands: str = BrandsOpt, trigger: str = typer.Option("manual", help="manual or schedule")
+):
+    """The whole pipeline for the chosen brands. Exits 1 if any brand failed or was skipped."""
+    settings, selected = _brands(brands)
+    run_id, results, text = runner.run_pipeline(settings, selected, trigger, echo=typer.echo)
+    typer.echo("\n" + text)
+    raise typer.Exit(report.exit_code(results))
+
+
+@app.command("report")
+def report_cmd(run: int = typer.Argument(None, help="Run id (default: the latest).")):
+    """Print a saved run report."""
+    settings = load_settings()
+    with connect(settings) as conn:
+        sql = "SELECT id, status, started_at, finished_at, brand_results FROM pipeline_runs "
+        row = conn.execute(sql + ("WHERE id = %s" if run else "ORDER BY id DESC LIMIT 1"),
+                           (run,) if run else ()).fetchone()  # fmt: skip
+    if row is None:
+        typer.echo("no runs yet")
+        raise typer.Exit(1)
+    typer.echo(report.render(row[0], row[1], row[4], row[2], row[3]))
+
+
+if __name__ == "__main__":
+    app()

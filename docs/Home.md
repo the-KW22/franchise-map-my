@@ -18,18 +18,21 @@ This `docs/` folder is the project's wiki. Open it as an **Obsidian vault** (Ope
 | [Brand candidates](brand-candidates.md) | 50-brand shortlist, benchmark brands, reserves, batch plan |
 | [Brand verification, batch 1](brand-verification.md) | Per-brand locator endpoints, counts, franchise model, official costs |
 | [Tech stack options](tech-stack-options.md) | All options compared, with the reasoning behind each choice |
+| [Data model](data-model.md) | Every database table, area-data sources and licences |
 
 ## Decisions (ADRs)
 New decisions, or changes to old ones, go in [`adr/`](adr/) as `NNNN-short-title.md` using [the ADR template](templates/ADR.md).
 
 - [ADR-0001: Stack and architecture](adr/0001-stack-and-architecture.md)
 - [ADR-0002: Record architecture decisions](adr/0002-record-architecture-decisions.md)
-- [Data model](data-model.md)
+- [ADR-0003: API build and test setup](adr/0003-api-build-and-test-setup.md)
+- [ADR-0004: Area reference data as a generated migration](adr/0004-area-data-as-generated-migration.md)
+- [ADR-0005: Pipeline design choices](adr/0005-pipeline-design-choices.md)
 
 ## Dev log
 One note per working day in [`log/`](log/), from [the dev log template](templates/Dev%20log.md). In Obsidian the daily-note button creates it for you.
 
-- [2026-12-11](log/2026-12-11.md): planning finished, repo and board set up
+- [2026-12-11](log/2026-12-11.md): planning finished, Milestones 0 and 1 (pipeline v1) built
 
 ## Specs and plans (Superpowers)
 When the Superpowers plugin is on, design docs go in [`superpowers/specs/`](superpowers/specs/) and implementation plans in [`superpowers/plans/`](superpowers/plans/), one file per issue: `YYYY-MM-DD-<issue#>-<name>.md`.

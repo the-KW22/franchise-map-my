@@ -1,0 +1,4 @@
+source_ref,name,address,postcode,city,lat,lng,source_url
+1,Mixue Test One,"1 Jalan Satu, Ipoh",30000,Ipoh,4.5975,101.0901,
+2,Mixue Test Two,"2 Jalan Dua, Johor Bahru",,,,,https://example.com/two
+,skipped row without ref,,,,,,
