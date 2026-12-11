@@ -5,7 +5,7 @@ A map of every outlet of franchise brands in Malaysia, built for people thinking
 Side project for learning, and a portfolio piece. Not affiliated with any brand, and not financial advice.
 
 ## Status
-Planning is done; building hasn't started. See:
+Planning is done; building hasn't started. The project wiki starts at [docs/Home.md](docs/Home.md) (also an Obsidian vault). Key notes:
 - [MVP requirements](docs/mvp-requirements.md)
 - [Data sourcing, franchise terms and risks](docs/data-sourcing.md)
 - [Tech stack decisions](docs/tech-stack-options.md) (§9)

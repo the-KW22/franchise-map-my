@@ -39,3 +39,12 @@ data/cache/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Obsidian (wiki vault in docs/): keep shared settings, ignore personal UI state
+docs/.obsidian/workspace*.json
+docs/.obsidian/cache
+docs/.obsidian/plugins/
+docs/.obsidian/themes/
+docs/.obsidian/appearance.json
+docs/.obsidian/hotkeys.json
+docs/.trash/

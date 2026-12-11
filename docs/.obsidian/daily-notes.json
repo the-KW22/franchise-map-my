@@ -1,0 +1,5 @@
+{
+  "folder": "log",
+  "format": "YYYY-MM-DD",
+  "template": "templates/Dev log"
+}
