@@ -24,6 +24,7 @@ New decisions, or changes to old ones, go in [`adr/`](adr/) as `NNNN-short-title
 
 - [ADR-0001: Stack and architecture](adr/0001-stack-and-architecture.md)
 - [ADR-0002: Record architecture decisions](adr/0002-record-architecture-decisions.md)
+- [Data model](data-model.md)
 
 ## Dev log
 One note per working day in [`log/`](log/), from [the dev log template](templates/Dev%20log.md). In Obsidian the daily-note button creates it for you.
