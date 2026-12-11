@@ -1,0 +1,41 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+
+# Python (pipeline)
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+pipeline/.cache/
+
+# Java (api)
+api/target/
+api/build/
+api/.gradle/
+*.class
+
+# Node (web)
+web/node_modules/
+web/.next/
+web/out/
+web/.vercel/
+*.tsbuildinfo
+
+# Local data and logs
+*.log
+data/raw/
+data/cache/
+
+# Claude Code local settings
+.claude/settings.local.json

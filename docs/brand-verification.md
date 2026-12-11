@@ -1,0 +1,170 @@
+# Brand verification, batch 1
+
+Checked 2026-12-11 by a low-cost research session. Scope: the 10 brands in `brand-candidates.md` §D. Every fact has a source URL. "Not found" means I looked and could not find it, not that it does not exist. Costs are only included when they appear on the brand's own franchise page.
+
+How I checked: plain HTTP GETs with a descriptive user agent, one request per endpoint, no login, CAPTCHA or bot-protection bypass, no form submitted. OSM counts are Overpass `out count` for `brand:wikidata` inside the `ISO3166-1=MY` area, run on 2026-12-11 (see the note under the table for the two brands with no Wikidata brand item).
+
+## Summary
+
+| Brand | franchise_model | accepting_franchisees | Outlets in MY (approx.) | Recommended source | Wikidata | OSM (MY) |
+|---|---|---|---|---|---|---|
+| Tealive | unit_franchise | yes (per 2023 support article) | ~744 (locator, counted) | Locator HTML (16 state pages) + geocode; OSM to cross-check | Q95722097 | 261 |
+| Mixue | unit_franchise | yes | 700+ (2025 press, not official) | OSM + manual CSV (no public locator) | Q107406476 | 215 |
+| Marrybrown | unit_franchise | yes | 255 (locator, counted) | Locator (WordPress REST list + page HTML) + geocode | Q3380773 | 131 |
+| Secret Recipe | unit_franchise (partly inferred) | unknown (no franchise page found) | 365 in MY (locator JSON, counted) | **Locator JSON API** (has lat/lng) | Q7444079 | 175 |
+| 7-Eleven Malaysia | mixed | yes | ~2,700 (annual report) | Locator (Agile Store Locator, nonce) or OSM; no ATP spider | Q259340 | 1,639 |
+| FamilyMart (MY) | master_franchise_only (benchmark) | no | 506 (JSON feed, counted) | **ATP** `familymart_my` | Q11247682 | 148 |
+| ~~Kumon (MY)~~ **dropped** | unit_franchise (instructor-franchisee) | unknown | not found | swapped for Q-Dees (2026-12-11) | Q142054 | 11 |
+| **Q-Dees** (replaces Kumon) | unit_franchise | yes | 261 (centre list API, counted) | **Locator: WordPress REST `centre_list`** + centre pages | not found | ~11 (name query) |
+| Cleanpro | unit_franchise | yes | 300+ (press, not official) | Locator `admin-ajax` (paginated) + OSM by name | not found | ~19 (name query) |
+| Focus Point | mixed | yes | 207 (company, Mar 2026); 209 entries on locator | Locator HTML (one page) + geocode | not found for the brand (Q139387693 is the holding company) | ~19 (name query) |
+| Anytime Fitness (MY) | mixed | unknown | 100 (Jan 2026, press) | **ATP** `anytime_fitness` (filter `country=MY`) | Q4778364 | 22 |
+
+Note on OSM: Overpass was overloaded (many 502/504 responses), so counts came from retries. The Kumon, Cleanpro, Focus Point and Anytime Fitness counts were measured on 2026-12-11 on the maps.mail.ru Overpass mirror (Cleanpro and Focus Point both returning 19 is a coincidence). Cleanpro and Focus Point have no brand Wikidata item I could find, so their figure is a `name~"^Cleanpro"` / `name~"^Focus Point"` count instead of a `brand:wikidata` count. Treat those two as rough.
+
+## Findings that change the plan
+
+- **Best sources in this batch:** FamilyMart (ATP, 506 records with coordinates, run of 2026-12-05 had 0 errors), Secret Recipe (clean JSON with coordinates), Marrybrown (WordPress REST gives the outlet list, but no coordinates).
+- **No coordinates in the source:** Tealive, Marrybrown and Focus Point list addresses only, so the pipeline needs a geocoding step. That is a real cost; budget for it in milestone 2.
+- **Bot protection:** `anytimefitness.com` (Imperva/Incapsula) serves a challenge page to a plain client. I did not try to get past it. ATP already scrapes it, so use ATP output, not our own fetcher.
+- **Kumon:** `kumon.com.my` timed out from two different clients here (curl and the in-app browser), so nothing about the official site or locator was verified. Treat as unverified.
+- **Mixue:** official site has no store locator; the franchise page is a hotline plus an eight-step process.
+- **Swap candidates:** recommend **swapping Kumon** for a reserve (e.g. Senheng or Domino's from §C) if the official site is still unreachable from a normal network, because it is the only brand with nothing verified. FamilyMart should stay as a **benchmark** only (not open to individual franchisees), but it is the cleanest ATP test case. Everything else can stay. Anytime Fitness can stay too, but its `accepting_franchisees` needs a human check because its franchise page is behind bot protection.
+
+---
+
+## 1. Tealive
+
+- **Official site:** https://www.tealive.com.my/ (200; robots.txt allows `/`, disallows `/shop/`; https://www.tealive.com.my/robots.txt).
+- **Franchise page:** none on the main site. "Business opportunities" (https://www.tealive.com.my/business/) is a corporate/B2B enquiry (bulk drinks, vouchers, events), not a franchise page. The franchise route is an official support article, last modified 2023-11-27: https://tealive.freshdesk.com/en/support/solutions/articles/153000091021-how-can-i-join-tealive-as-a-franchisee-in-malaysia-. It says the franchise program investment ranges from RM400k to RM650k depending on location size and store format, points to an enquiry form (Microsoft Forms), and gives the franchise team number 03 6151 8581. It is a support article, not a franchise page, and it is three years old.
+- **Model:** `unit_franchise`; `accepting_franchisees: yes` as of the 2023 article, current status not confirmed.
+- **Locator:** https://www.tealive.com.my/outlets/ , then 16 state pages such as https://www.tealive.com.my/outlets/kedah/ . Server-rendered HTML (Next.js). Each outlet has name, address, hours and a Google Maps `cid` link. **No lat/lng.**
+- **Outlet count:** about 744. I fetched the 16 state pages once each; each outlet's "Open in Google Maps" text appears twice in the HTML (checked on Kedah: 43 outlets, 86 matches), and the total of matches was 1,489. By state (outlets): Johor 84, Kedah 43, Kelantan 20, Kuala Lumpur 62, Labuan 2, Melaka 24, Negeri Sembilan 31, Pahang 32, Penang 41, Perak 54, Perlis 7, Putrajaya 8, Sabah 64, Sarawak 46, Selangor ~209, Terengganu 17 (the figures are match counts divided by two). Older press: 730+ (2022) https://www.malaymail.com/news/money/2022/05/01/brewed-for-survival-and-innovation-tealive-survived-lockdown-and-moves-forw/2056599
+- **ATP:** no spider (no `tealive*` file in `locations/spiders`, checked against the repo tree).
+- **Wikidata / OSM:** Q95722097 (https://www.wikidata.org/wiki/Q95722097); 261 OSM features in MY.
+- **Costs on a franchise page:** none (no official franchise page). The RM400k–RM650k figure above is from the support article only.
+- **Recommended source:** locator HTML plus geocoding; OSM covers about a third, so use it as a cross-check, not the base. **Risk:** low (robots allow, plain HTML). The page layout is a new Next.js build, so expect selectors to change.
+
+## 2. Mixue
+
+- **Official site:** http://www.mixuemalaysia.com/ . Over `https` the certificate does not match (curl: `SEC_E_WRONG_PRINCIPAL`), so use `http`. The site's own notice says the only official sites are `www.mixuemalaysia.com` and `my.snowking.cn`, and warns about fake franchise sites.
+- **Franchise page:** http://www.mixuemalaysia.com/cooperation . "Eight steps to open a profitable MIXUE store": cooperation consultation (hotline / WhatsApp), brand briefing session, personal joining application, and so on. Licensing hotline 03-9767 1008. **No costs shown.**
+- **Model:** `unit_franchise`; `accepting_franchisees: yes`. Corroboration: company release says 300+ local store owners, 93.19% Malaysian (Feb 2026): https://www.thestar.com.my/aseanplus/aseanplus-news/2026/09/09/from-scaling-up-to-qualitydriven-growth-mixue-reinforces-longterm-development-through-safety-and-quality . A later press line says the focus is shifting from rapid expansion to quality, so new franchise intake may be slower; verify with a human.
+- **Locator:** none found. The site menu is About Us / Business opportunity / Menu / Stores / Hiring, and "Stores" (http://www.mixuemalaysia.com/stores) is a "New Store Design" page, not a locator. The site is a Nuxt single-page app; no data API was called on the pages I opened. Treat as **app-only / no public locator**.
+- **Outlet count:** "over 700" in Malaysia in 2025 per press (search summary of a Malaysiakini report, not opened; another source says the exact number is not disclosed). Not official.
+- **ATP:** no spider.
+- **Wikidata / OSM:** Q107406476 (global "Mixue Ice Cream & Tea"); 215 OSM features in MY, about 30% of the 700+ figure.
+- **Recommended source:** OSM plus manual CSV. **Risk:** high for completeness (no official list); counts will undercount. Good test of the manual path as planned.
+
+## 3. Marrybrown
+
+- **Official site:** https://marrybrown.com/ (robots: `Disallow:` empty, https://marrybrown.com/robots.txt).
+- **Franchise page:** https://marrybrown.com/corporate/franchise-opportunities/ . Franchise term 8 years; franchise fee RM150,000 per unit; royalty 4% of gross sales; advertising 3% of gross sales; start-up cost RM800,000 to RM1,000,000; shop-lot size 1,500 to 3,000 sq ft. Online application form (CAPTCHA). Six-step process from application to opening. Own financing required (https://marrybrown.com/faq/).
+- **Model:** `unit_franchise`; `accepting_franchisees: yes`.
+- **Locator:** https://marrybrown.com/location/ . WordPress custom post type `location`. A single GET of https://marrybrown.com/wp-json/wp/v2/location?per_page=1 returns header `X-WP-Total: 255`. The JSON has title, slug, state taxonomy and service tags, but the ACF fields are empty, so **no address or coordinates in the API**; those are only in the rendered page (Elementor loop, 261 loop items on the first page including non-outlet items). Filters: state and services (Drive Thru, Berbaloi Meals, Birthday Party...).
+- **Outlet count:** 255 on the locator. Press: ~300 (Bernama, CEO quote, undated): https://www.bernama.com/en/news.php?id=2621659
+- **ATP:** no spider.
+- **Wikidata / OSM:** Q3380773 (https://www.wikidata.org/wiki/Q3380773); 131 OSM features in MY. A second item Q65436816 ("Marrybrown", no description) has 0 features.
+- **Recommended source:** locator (REST for the list, page HTML for addresses) plus geocoding; OSM covers about half. **Risk:** low.
+
+## 4. Secret Recipe
+
+- **Official site:** https://www.secretrecipe.com.my/ (robots: `Allow` all, https://www.secretrecipe.com.my/robots.txt).
+- **Franchise page:** **not found** on the official site. Guessed paths (`/franchise`, `/franchising`, `/business-opportunity`...) all redirect to the home page, and the home page only links "corporate sales". MATRADE lists Secret Recipe as a franchise brand: https://www.matrade.gov.my/en/source-from-malaysia/directories/malaysian-brands/franchise/secret-recipe . Franchise partners are also mentioned in the press (https://www.malaymail.com/news/money/2022/08/23/secret-recipe-to-expand-to-more-than-400-outlets-nationwide-in-two-years/24310). A blog quotes fee/capital figures; **not recorded here** (not official).
+- **Model:** `unit_franchise` (inferred from MATRADE and press; not confirmed on an official page). `accepting_franchisees: unknown`.
+- **Locator:** https://www.secretrecipe.com.my/restaurants-cafes (the old `/locations` URL redirects to it). The page calls a JSON endpoint: `GET https://www.secretrecipe.com.my/our-outlets/getOutletLocation?outlet_id=` returns `{"data":[...]}` with 422 records. Each has id, name, address, state, phone, opening hours, `lat`, `lng`, `country`, `is_active`. I made one GET to confirm. Records by `country`: Malaysia 365, Thailand 32, Bangladesh 17, Singapore 3, Brunei 3, Maldives 2. All 422 were `is_active=1`. The page contains reCAPTCHA and a Google Maps key for other features, but the endpoint answered without them.
+- **Outlet count:** 365 in Malaysia. Press: 350th outlet Feb 2023 (https://nst.com.my/amp/lifestyle/jom/2023/02/880294/jom-eat-secret-recipe-opens-its-350th-outlet).
+- **ATP:** no spider.
+- **Wikidata / OSM:** Q7444079 (https://www.wikidata.org/wiki/Q7444079); 175 OSM features in MY.
+- **Costs:** none on an official page.
+- **Recommended source:** **locator JSON** (best of the batch, with coordinates). **Risk:** low; keep to one request per run, filter to `country == "Malaysia"`. The endpoint is undocumented and could change.
+
+## 5. 7-Eleven Malaysia
+
+- **Official site:** https://www.7eleven.com.my/ (robots allows `/wp-admin/admin-ajax.php`, https://www.7eleven.com.my/robots.txt).
+- **Franchise page:** https://www.7eleven.com.my/franchise-franchis7e/ . An application form: requires being 21 or older and a Malaysian citizen; asks for available funds and the state you want. Other pages: store opportunities https://www.7eleven.com.my/store-opportunities/ . **No costs shown.**
+- **Model:** `mixed` (company-operated plus franchise; the annual report says franchising opened to local entrepreneurs after 1,000 stores). `accepting_franchisees: yes`.
+- **Locator:** https://www.7eleven.com.my/store-locator/ . The page is built with the WordPress **Agile Store Locator** plugin (`ASL_REMOTE` config, `admin-ajax.php`, a per-page nonce). Data comes from `admin-ajax.php?action=asl_load_stores...` with the nonce. **I did not confirm the response or count:** a bulk request for all stores was blocked by this session's permission check and I did not retry it. Format is therefore inferred from the plugin, not observed.
+- **Outlet count:** over 2,700 (FY2024 annual report, https://www.7eleven.com.my/wp-content/uploads/2025/04/7-Eleven-Annual-Report-2025.pdf); 2,646 as of March 2025 per a press summary.
+- **ATP:** none for Malaysia (spiders exist for AU, CA/US, DK, JP, MX, PH, SE, TH, TW only).
+- **Wikidata / OSM:** Q259340 is the global 7-Eleven item; 1,639 OSM features in MY carry it, roughly 60% of the network.
+- **Recommended source:** locator via the ASL endpoint (needs one page load for the nonce, then one call) with OSM as fallback. **Risk:** medium: it is a big dataset, the nonce expires, and the call pattern is the kind a WAF could rate-limit. Write the fetcher to be gentle.
+
+## 6. FamilyMart (Malaysia)
+
+- **Official site:** https://familymart.com.my/ (a minimal landing page titled "Welcome"; `robots.txt` returns 404).
+- **Franchise page:** **not found.** Press: Malaysia is run by QL Resources through its unit Maxincome under a master franchise from FamilyMart Co (secondary, from search summaries; pages not opened): https://hype.my/familymart-popular-japanese-convenience-store-franchise-to-open-in-malaysia-this-year/ . I found no public programme for individuals.
+- **Model:** `master_franchise_only`; `accepting_franchisees: no`. Show as a benchmark brand.
+- **Locator / data:** `GET https://d1b9rei9wqfp7s.cloudfront.net/stores.json` returns a JSON array of **506** stores with `name`, `address`, `state`, `position {lat,lng}`, `operating_hour`, `temp_close_date`. This is the feed the ATP spider reads.
+- **Outlet count:** 506. Press says about 500 as of Sept 2026 (https://www.thestar.com.my/starpicks/2026/11/07/familymart-marks-10th-anniversary-with-new-coffee-range-exclusive-nigo-collection).
+- **ATP:** **yes**, `familymart_my` (https://github.com/alltheplaces/alltheplaces/blob/master/locations/spiders/familymart_my.py). Latest run 2026-12-05 returned 506 features and 0 errors (https://alltheplaces-data.openaddresses.io/runs/2026-12-05-13-32-33/stats/_results.json).
+- **Wikidata / OSM:** Q11247682 (the item ATP uses; "Family Mart", the Japanese chain; Q1191685 is the company); 148 OSM features in MY.
+- **Recommended source:** **ATP.** **Risk:** low. The CloudFront feed is not under the brand's domain, so it could move without notice.
+
+## 7b. Q-Dees (replaces Kumon, checked 2026-12-11)
+
+- **Official site:** https://www.q-dees.com/ (robots: only `/wp-admin/` disallowed, `admin-ajax.php` allowed; https://www.q-dees.com/robots.txt). Listed in the MFA directory: https://mfa.org.my/?p=485
+- **Franchise page:** https://www.q-dees.com/franchise/ . "Q-dees Franchise Opportunity", 30+ years in early childhood education. It claims most franchisees recover their investment in 2–3 years (**a marketing claim; show it only as "brand claims"**). No fee, capital or royalty shown.
+- **Model:** `unit_franchise`; `accepting_franchisees: yes`.
+- **Locator:** https://www.q-dees.com/centre/ . WordPress custom post type `centre_list`. One GET to `https://www.q-dees.com/wp-json/wp/v2/centre_list?per_page=1` returned header `X-WP-Total: 261`. Each record has title (e.g. "Q-dees Tapah"), slug and a link to its centre page. The REST record has no address. The locator page contains at least one `"latitude"` value, so coordinates are likely in the page or centre pages; confirm when writing the fetcher.
+- **Outlet count:** 261 on the API. The company's recruiting profile says almost 250 franchised centres.
+- **ATP:** no spider.
+- **Wikidata / OSM:** no brand item found; 11 OSM features match `name~"q-?dees"` (maps.mail.ru mirror).
+- **Recommended source:** locator (REST list + centre pages, geocode if needed). **Risk:** low.
+
+## 7. Kumon (Malaysia) — dropped 2026-12-11, kept for reference
+
+- **Official site:** **not verified.** `kumon.com.my` timed out (curl and the in-app browser), also on `www.` and plain `http`. Possibly a network or geo block here.
+- **Franchise page:** not found. Secondary source only (a 2019 Malaysian interview/press release): applicants email franchise_opportunity@kumon.com.my, receive an application form, then phone interview, briefing, orientation and training; the franchisee must be a Kumon instructor: https://malaysiaglobalbusinessforum.com/post/kumon-targets-20-new-centres-by-2020 . A figure of about RM70,000 from that source is **not recorded as a cost** (not official, 2019).
+- **Model:** `unit_franchise` (instructor-franchisee). `accepting_franchisees: unknown`.
+- **Locator:** not found; global centre finder not checked because the Malaysian site is unreachable.
+- **Outlet count:** not found for the present. 200 centres in 2012 (https://www.pressreader.com/malaysia/the-star-malaysia/20120322/283536562704842); plan to open 20 more by 2020 (same 2019 source).
+- **ATP:** only `kumon_jp.py`; no Malaysian spider.
+- **Wikidata / OSM:** Q142054 (https://www.wikidata.org/wiki/Q142054); 11 OSM features in MY.
+- **Recommended source:** manual CSV or OSM. **Risk:** high. **Swap:** replace with a reserve unless the official locator is confirmed from a normal connection.
+
+## 8. Cleanpro
+
+- **Official site:** https://www.cleanpro.asia/ (robots: `Disallow:` empty, https://www.cleanpro.asia/robots.txt). The `cleanpro.com.my` guess did not resolve.
+- **Franchise page:** https://www.cleanpro.asia/own-a-cleanpro-franchise/ . Self-service laundry franchise (premium and affordable concepts), says it is a registered franchisor under KPDNHEP MyFEX2.0 and an MFA member; package includes equipment, detergents, marketing support, training and technical support. **No costs shown.** Related: https://www.cleanpro.asia/build-your-own-laundry-brand/
+- **Model:** `unit_franchise`; `accepting_franchisees: yes`. Note the group also has non-franchise outlets and a "build your own brand" arm.
+- **Locator:** https://www.cleanpro.asia/locate-outlets/ . Select a state and an outlet category (Express, Ibu Sayang); results load in batches of 10 with a "Load more" button. The page script calls `POST /wp-admin/admin-ajax.php` with `action=update_outlet_list` plus state/outlet/offset values and gets HTML fragments (name and address, **no coordinates**). I did not call it. (The WordPress REST API has no outlet type; `/wp-json/wp/v2/portfolio` is unrelated.)
+- **Outlet count:** 300+ nationwide (an article from Jan 2026 about the LG partnership; counts only LG-equipped outlets). A sponsored RinggitPlus piece claims 500 franchise plus 2,000 non-franchise outlets across the region: https://ringgitplus.com/en/blog/sponsored/explore-new-business-opportunities-with-cleanpro-laundry-franchise.html (marketing claim, regional).
+- **ATP:** no spider.
+- **Wikidata / OSM:** no brand item found (a search for "Cleanpro" only returned an unrelated company). OSM figure is a name query: ~19.
+- **Recommended source:** locator `admin-ajax` (paginated, politely) plus geocoding, with OSM as a cross-check. **Risk:** medium: HTML scraping with no coordinates, several outlet categories, and a regional brand.
+
+## 9. Focus Point
+
+- **Official site:** https://www.focus-point.com.my/ (a Magento online store; the `focuspoint.com.my` guess did not resolve).
+- **Franchise page:** https://www.focus-point.com.my/franchise-opportunities/ . Franchise programme launched in 2002; "Investment ranges from RM300,000 to RM480,000", depending on concept (Focus Point, Whoosh, other), premises size and location, and stock and equipment; financing support available; a newer Focus Point SightSavers open-rack concept (frames RM48 to RM168) launched June 2023. Royalty and fee are not stated.
+- **Model:** `mixed` (company-owned majority plus franchise outlets; the page says 60+ franchise outlets across Malaysia and Brunei, an older figure). `accepting_franchisees: yes`.
+- **Locator:** https://www.focus-point.com.my/store-locator/ . A static list inside the page (region filter in the page), 209 "Google maps" links, each a `maps/search/<address>` URL. Includes sub-brands (Focus Point, Concept Store, Eyefont, and so on) and Brunei. **No coordinates.** The site `robots.txt` blocks only Magento system folders in the lines I read (the file was cut off in my check, so confirm `/store-locator` is not disallowed before building the fetcher).
+- **Outlet count:** 207 outlets as of March 2026 per company release (search summary); 209 entries on the locator page (includes Brunei and sub-brands, so filter to Malaysia). Star: 200th outlet May 2025: https://www.thestar.com.my/news/nation/2025/05/10/focus-point-celebrates-grand-opening-of-200th-outlet-marking-a-milestone-ahead-of-36th-anniversary
+- **ATP:** no spider.
+- **Wikidata / OSM:** no brand item found; only the holding company Q139387693 ("Focus Point Holdings Berhad"), which is not a brand tag. OSM figure is a name query: ~19.
+- **Recommended source:** locator HTML (one page) plus geocoding. **Risk:** low to medium (single page; brand has several banners to normalise).
+
+## 10. Anytime Fitness (Malaysia)
+
+- **Official site:** https://www.anytimefitness.my/ , which redirects to https://www.anytimefitness.com/en-my . A 2024 MFA press release names anytimefitness.my: https://www.mfa.org.my/?p=15788
+- **Bot protection:** **every `anytimefitness.com` URL I requested (home, `/en-my/`, `locations.json`, `robots.txt`) returned an Imperva/Incapsula challenge stub (`/_Incapsula_Resource`) instead of content.** I did not attempt to get past it, so the franchise page, locator and robots could not be read.
+- **Franchise page:** not read (blocked). Press says Inspire Brands Asia is the regional master franchisee, with corporate-managed clubs and franchise owners such as Simon Raadsma (Aman Cheras); FHR Alliance targets 25 clubs by 2029: https://www.freemalaysiatoday.com/category/leisure/2026/01/26/anytime-fitness-accelerates-growth-in-malaysia . A 2016 article said interested parties contact the franchise business manager (too old to rely on).
+- **Model:** `mixed`; `accepting_franchisees: unknown` (needs a human to check; the page I could not read).
+- **Locator:** official locator is the global club finder on `anytimefitness.com`, fed by https://www.anytimefitness.com/wp-content/uploads/locations.json (the URL the ATP spider uses; blocked for my client). Not confirmed by me.
+- **Outlet count:** 100th Malaysian club in Jan 2026 (same FMT article). Not counted from the data.
+- **ATP:** **yes**, `anytime_fitness` (https://github.com/alltheplaces/alltheplaces/blob/master/locations/spiders/anytime_fitness.py). It is one global spider, with `country` per record, so filter to `MY`. Latest run 2026-12-05 returned 4,419 features worldwide with 0 errors; I did not download the 3 GB output to count the MY records. There is also `anytime_fitness_jp`, which is Japan only.
+- **Wikidata / OSM:** Q4778364 (https://www.wikidata.org/wiki/Q4778364); 22 OSM features in MY.
+- **Recommended source:** **ATP** (not our own fetcher, because of the bot protection). **Risk:** high for our own fetching, low through ATP.
+
+---
+
+## Not verified / left open
+
+- Whether the Tealive franchise intake is still open, and Mixue's current appetite for new franchisees (press says expansion is slowing).
+- Kumon: dropped and replaced by Q-Dees. It could be re-checked later from a normal connection.
+- Anytime Fitness: franchise page, locator, robots.txt (all behind Imperva).
+- 7-Eleven locator response and count (not requested).
+- Cleanpro locator count (batch endpoint not called).
+- Secret Recipe, FamilyMart: no official franchise page found; models are inferred from MATRADE and press.
+- Costs are only recorded for Marrybrown and Focus Point (official franchise pages) and, flagged as a support article, Tealive.
