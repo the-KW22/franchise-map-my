@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+next-env.d.ts
+.env*.local
+*.tsbuildinfo
+public/maplibre-gl-csp-worker.js
+AGENTS.md

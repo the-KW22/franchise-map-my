@@ -4,6 +4,18 @@ The public site: Next.js (App Router) + TypeScript, with MapLibre through react-
 
 It reads data only from the [`api/`](../api/) service. Types are generated from the API's OpenAPI spec with `openapi-typescript`.
 
-**Status:** empty until [#30 (W-1)](https://github.com/the-KW22/franchise-map-my/issues/30).
+**Status:** map page built (M3, #30 to #34): full-screen MapLibre map with server-side clusters, filters in the URL, search, near me and an outlet card. Not deployed yet.
+
+```powershell
+cd web
+copy .env.example .env.local   # NEXT_PUBLIC_API_BASE_URL
+npm install
+npm run dev                    # http://localhost:3000
+npm test; npm run lint; npm run build
+```
+
+- Local API with sample data: run `./mvnw spring-boot:test-run` in `api/`, then load [`scripts/seed_sample_outlets.sql`](../scripts/seed_sample_outlets.sql) into its database.
+- `npm run dev` and `build` copy MapLibre's web worker to `public/` first (Turbopack does not bundle it).
+- Design: [map UI design](../docs/superpowers/specs/2026-12-12-map-ui-design.md), [ADR-0007](../docs/adr/0007-map-ui-design-choices.md). Lighthouse: [docs/performance](../docs/performance/lighthouse-2026-12.md).
 
 Decisions: [tech-stack-options.md §9](../docs/tech-stack-options.md#9-decisions).
