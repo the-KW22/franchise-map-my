@@ -26,8 +26,9 @@ All read-only, JSON, open outlets only. Errors are RFC 9457 problem details. Ope
 |---|---|
 | `GET /brands` | Filters `category`, `accepting_franchisees` (yes/no/unknown); outlet counts |
 | `GET /brands/{id}` | Adds per-state outlet counts |
-| `GET /outlets?bbox=minLng,minLat,maxLng,maxLat` | GeoJSON; optional `brand`, `category`, `limit` (max 2000, `truncated` flags a cut) |
+| `GET /outlets?bbox=minLng,minLat,maxLng,maxLat` | GeoJSON; optional `brand` (comma-separated, max 20), `category`, `state` (slug), `accepting_franchisees`, `limit` (max 2000, `truncated` flags a cut) |
 | `GET /outlets/near?lat&lng&radius_km` | Radius at most 20 km, sorted by distance, same filters |
+| `GET /outlets/clusters?bbox=…&zoom=0..22` | Open outlets grouped into grid cells (`count` per point, max 2000 cells), same filters |
 | `GET /meta` | Latest successful run, per-brand results, source credits |
 | `GET /health` | Liveness |
 

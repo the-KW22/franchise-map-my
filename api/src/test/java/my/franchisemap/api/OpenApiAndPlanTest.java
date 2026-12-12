@@ -38,6 +38,7 @@ class OpenApiAndPlanTest {
 		mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
 				.andExpect(content().string(containsString("/brands/{id}")))
 				.andExpect(content().string(containsString("/outlets/near")))
+				.andExpect(content().string(containsString("/outlets/clusters")))
 				.andExpect(content().string(containsString("/meta")));
 	}
 
