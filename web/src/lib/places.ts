@@ -1,0 +1,50 @@
+/** Static place lists used for search and for flying the map. Centres are approximate. */
+export type Place = { name: string; lng: number; lat: number; z: number };
+export type StatePlace = Place & { slug: string };
+
+export const STATES: StatePlace[] = [
+  { slug: "johor", name: "Johor", lng: 103.35, lat: 1.95, z: 8.5 },
+  { slug: "kedah", name: "Kedah", lng: 100.6, lat: 6.1, z: 8.5 },
+  { slug: "kelantan", name: "Kelantan", lng: 102.05, lat: 5.4, z: 8.5 },
+  { slug: "kuala-lumpur", name: "Kuala Lumpur", lng: 101.6869, lat: 3.139, z: 11 },
+  { slug: "labuan", name: "Labuan", lng: 115.24, lat: 5.28, z: 11 },
+  { slug: "melaka", name: "Melaka", lng: 102.25, lat: 2.2, z: 10 },
+  { slug: "negeri-sembilan", name: "Negeri Sembilan", lng: 102.25, lat: 2.75, z: 9.5 },
+  { slug: "pahang", name: "Pahang", lng: 102.7, lat: 3.9, z: 7.8 },
+  { slug: "penang", name: "Penang", lng: 100.4, lat: 5.4, z: 10 },
+  { slug: "perak", name: "Perak", lng: 101.1, lat: 4.6, z: 8 },
+  { slug: "perlis", name: "Perlis", lng: 100.2, lat: 6.45, z: 10.5 },
+  { slug: "putrajaya", name: "Putrajaya", lng: 101.69, lat: 2.93, z: 12 },
+  { slug: "sabah", name: "Sabah", lng: 116.7, lat: 5.3, z: 7.2 },
+  { slug: "sarawak", name: "Sarawak", lng: 113.5, lat: 2.5, z: 6.6 },
+  { slug: "selangor", name: "Selangor", lng: 101.5, lat: 3.35, z: 9.2 },
+  { slug: "terengganu", name: "Terengganu", lng: 103.0, lat: 5.0, z: 8.5 },
+];
+
+export const CITIES: Place[] = [
+  { name: "Alor Setar", lng: 100.37, lat: 6.12, z: 12 },
+  { name: "Ampang", lng: 101.76, lat: 3.15, z: 13 },
+  { name: "Bintulu", lng: 113.03, lat: 3.17, z: 12 },
+  { name: "Cyberjaya", lng: 101.65, lat: 2.92, z: 13 },
+  { name: "George Town", lng: 100.3327, lat: 5.4141, z: 13 },
+  { name: "Ipoh", lng: 101.0901, lat: 4.5975, z: 12 },
+  { name: "Johor Bahru", lng: 103.7414, lat: 1.4927, z: 12 },
+  { name: "Kajang", lng: 101.79, lat: 2.99, z: 13 },
+  { name: "Klang", lng: 101.445, lat: 3.0449, z: 12.5 },
+  { name: "Kota Bharu", lng: 102.24, lat: 6.13, z: 12 },
+  { name: "Kota Kinabalu", lng: 116.0735, lat: 5.9804, z: 12 },
+  { name: "Kuala Lumpur", lng: 101.6869, lat: 3.139, z: 11.5 },
+  { name: "Kuala Terengganu", lng: 103.14, lat: 5.33, z: 12 },
+  { name: "Kuantan", lng: 103.326, lat: 3.8077, z: 12 },
+  { name: "Kuching", lng: 110.3593, lat: 1.5535, z: 12 },
+  { name: "Melaka City", lng: 102.2501, lat: 2.1896, z: 12.5 },
+  { name: "Miri", lng: 114.0, lat: 4.4, z: 12 },
+  { name: "Petaling Jaya", lng: 101.6, lat: 3.1, z: 13 },
+  { name: "Putrajaya", lng: 101.69, lat: 2.93, z: 13 },
+  { name: "Sandakan", lng: 118.12, lat: 5.84, z: 12 },
+  { name: "Seremban", lng: 101.94, lat: 2.73, z: 12.5 },
+  { name: "Shah Alam", lng: 101.52, lat: 3.07, z: 12.5 },
+  { name: "Sibu", lng: 111.83, lat: 2.3, z: 12 },
+  { name: "Subang Jaya", lng: 101.58, lat: 3.05, z: 13 },
+  { name: "Tawau", lng: 117.89, lat: 4.24, z: 12 },
+];
