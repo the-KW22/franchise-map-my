@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/outlets/clusters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["clusters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/meta": {
         parameters: {
             query?: never;
@@ -114,6 +130,17 @@ export interface components {
             /** Format: double */
             distanceKm?: number;
         };
+        Cluster: {
+            type?: string;
+            geometry?: components["schemas"]["Point"];
+            properties?: {
+                [key: string]: unknown;
+            };
+        };
+        ClusterCollection: {
+            type?: string;
+            features?: components["schemas"]["Cluster"][];
+        };
         Credit: {
             name?: string;
             licence?: string;
@@ -182,6 +209,8 @@ export interface operations {
                 bbox: string;
                 brand?: string;
                 category?: string;
+                state?: string;
+                accepting_franchisees?: string;
                 limit?: number;
             };
             header?: never;
@@ -209,6 +238,8 @@ export interface operations {
                 radius_km: number;
                 brand?: string;
                 category?: string;
+                state?: string;
+                accepting_franchisees?: string;
                 limit?: number;
             };
             header?: never;
@@ -224,6 +255,33 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OutletCollection"];
+                };
+            };
+        };
+    };
+    clusters: {
+        parameters: {
+            query: {
+                bbox: string;
+                zoom: number;
+                brand?: string;
+                category?: string;
+                state?: string;
+                accepting_franchisees?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClusterCollection"];
                 };
             };
         };

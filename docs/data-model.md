@@ -14,6 +14,26 @@ All geometry is SRS 4326 (WGS 84). For distances in metres, cast to `geography` 
 | `geocode_cache` | Nominatim results, so each address is looked up once | `address_key` is the normalised address; `found = false` caches misses |
 | `pipeline_runs` | One row per run | `status`: running, success, partial, failed. `brand_results` jsonb holds per-brand counts for the 70% rule and the run report |
 
+## How the pipeline uses these tables
+- **`brands`** is synced from `data/brands.yaml` at the start of every run (the YAML wins for the columns it sets).
+- **`pipeline_runs`** row is created first; `brand_results` ends up as `{brand: {status: ok|skipped|failed, fetched, kept, geocoded, rejected, staged, merged, previous, new, updated, closed, missing, no_area, reason, error}}`. `previous` is the `merged` count of the last run in which the brand was `ok`.
+- **`staging_outlets`** holds one run's rows. The merge assigns `state_id`/`district_id`, deletes duplicates within 30 m, then upserts into `outlets`.
+- **`outlets`**: an outlet missing from a successful run gets `missed_runs + 1`; at 2 it becomes `closed`. Seen again, it is `open` with `missed_runs = 0`. Skipped or failed brands are not touched. Nothing is deleted, so queries for area statistics must filter `status = 'open'`.
+- **`geocode_cache`** keeps both hits and misses by normalised address.
+
+## How the API reads these tables
+The API only reads ([ADR-0006](adr/0006-api-v1-design-choices.md)). It serves rows with `outlets.status = 'open'` and never writes.
+
+| Endpoint | Tables | Index it relies on |
+|---|---|---|
+| `GET /brands`, `/brands/{id}` | `brands`, `outlets` (counts), `states` (per-state counts) | `outlets_open_idx`, `outlets_state_id_idx` |
+| `GET /outlets?bbox=` | `outlets`, `brands`, `states` | `outlets_geom_gist` through `geom && ST_MakeEnvelope(...)` |
+| `GET /outlets/near` | same | `outlets_geom_gist` through an envelope prefilter, then `ST_DWithin` on `geography` |
+| `GET /outlets/clusters?bbox=&zoom=` | `outlets`, `brands`, `states` | `outlets_geom_gist` through the bbox, then `GROUP BY ST_SnapToGrid` (cell = 112.5 / 2^zoom degrees) |
+| `GET /meta` | `pipeline_runs` (latest `success` or `partial`) | `pipeline_runs_started_at_idx` |
+
+A bbox query on 20,000 outlets used `outlets_geom_gist` (bitmap index scan, 0.08 ms). Results are capped at 2,000 rows.
+
 ## Choices worth knowing
 - **No `lat`/`lng` columns:** read them from `geom` (`ST_Y`, `ST_X`). One source of truth.
 - **No `logo_url`:** the model sketch had it, but logos are out of the MVP ([CLAUDE.md](../CLAUDE.md)). Add it in a later migration.

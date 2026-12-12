@@ -40,27 +40,28 @@ class OutletController {
 	/** bbox is minLng,minLat,maxLng,maxLat. Uses the GiST index through the && operator. */
 	@GetMapping("/outlets")
 	OutletCollection inBox(@RequestParam String bbox, @RequestParam(required = false) String brand,
-			@RequestParam(required = false) String category,
+			@RequestParam(required = false) String category, @RequestParam(required = false) String state,
+			@RequestParam(name = "accepting_franchisees", required = false) String accepting,
 			@RequestParam(defaultValue = "" + MAX_RESULTS) int limit) {
 		double[] b = parseBbox(bbox);
 		int cap = checkLimit(limit);
-		var rows = jdbc.sql(SELECT + """
+		var filter = OutletFilter.of(jdbc, brand, category, state, accepting);
+		var rows = filter.bind(jdbc.sql(SELECT + """
 				WHERE o.geom && ST_MakeEnvelope(:minLng, :minLat, :maxLng, :maxLat, 4326)
 				  AND o.status = 'open'
-				  AND (cast(:brand AS text) IS NULL OR o.brand_id = :brand)
-				  AND (cast(:category AS text) IS NULL OR b.category = :category)
+				""" + OutletFilter.WHERE + """
 				ORDER BY o.id
 				LIMIT :fetch
-				""").param("minLng", b[0]).param("minLat", b[1]).param("maxLng", b[2]).param("maxLat", b[3])
-				.param("brand", brand).param("category", category).param("fetch", cap + 1)
-				.query(OutletController::row).list();
+				""")).param("minLng", b[0]).param("minLat", b[1]).param("maxLng", b[2]).param("maxLat", b[3])
+				.param("fetch", cap + 1).query(OutletController::row).list();
 		return collection(rows, cap);
 	}
 
 	@GetMapping("/outlets/near")
 	OutletCollection near(@RequestParam double lat, @RequestParam double lng,
 			@RequestParam("radius_km") double radiusKm, @RequestParam(required = false) String brand,
-			@RequestParam(required = false) String category,
+			@RequestParam(required = false) String category, @RequestParam(required = false) String state,
+			@RequestParam(name = "accepting_franchisees", required = false) String accepting,
 			@RequestParam(defaultValue = "" + MAX_RESULTS) int limit) {
 		if (!(lat >= -90 && lat <= 90) || !(lng >= -180 && lng <= 180)) {
 			throw bad("lat must be within -90..90 and lng within -180..180");
@@ -69,8 +70,9 @@ class OutletController {
 			throw bad("radius_km must be greater than 0 and at most " + MAX_RADIUS_KM);
 		}
 		int cap = checkLimit(limit);
+		var filter = OutletFilter.of(jdbc, brand, category, state, accepting);
 		// The envelope prefilter lets the GiST index do the work; one degree is at least ~100 km here.
-		var rows = jdbc.sql("""
+		var rows = filter.bind(jdbc.sql("""
 				SELECT o.id, o.brand_id, o.name, o.address, o.postcode, o.city, s.slug AS state, o.source_url,
 				       ST_X(o.geom) AS lng, ST_Y(o.geom) AS lat,
 				       ST_Distance(o.geom::geography, q.pt::geography) / 1000 AS distance_km
@@ -80,13 +82,11 @@ class OutletController {
 				JOIN brands b ON b.id = o.brand_id
 				LEFT JOIN states s ON s.id = o.state_id
 				WHERE o.status = 'open'
-				  AND (cast(:brand AS text) IS NULL OR o.brand_id = :brand)
-				  AND (cast(:category AS text) IS NULL OR b.category = :category)
+				""" + OutletFilter.WHERE + """
 				ORDER BY distance_km, o.id
 				LIMIT :fetch
-				""").param("lng", lng).param("lat", lat).param("deg", radiusKm / 100).param("meters", radiusKm * 1000)
-				.param("brand", brand).param("category", category).param("fetch", cap + 1)
-				.query(OutletController::row).list();
+				""")).param("lng", lng).param("lat", lat).param("deg", radiusKm / 100).param("meters", radiusKm * 1000)
+				.param("fetch", cap + 1).query(OutletController::row).list();
 		return collection(rows, cap);
 	}
 
@@ -128,7 +128,7 @@ class OutletController {
 		return limit;
 	}
 
-	private static double[] parseBbox(String bbox) {
+	static double[] parseBbox(String bbox) {
 		String[] parts = bbox.split(",");
 		if (parts.length != 4) {
 			throw bad("bbox must be minLng,minLat,maxLng,maxLat");
@@ -149,7 +149,7 @@ class OutletController {
 		return v;
 	}
 
-	private static ResponseStatusException bad(String msg) {
+	static ResponseStatusException bad(String msg) {
 		return new ResponseStatusException(HttpStatus.BAD_REQUEST, msg);
 	}
 }
