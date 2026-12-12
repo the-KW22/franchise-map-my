@@ -1,0 +1,10 @@
+{
+  "name": "franchise-map-web",
+  "private": true,
+  "scripts": {
+    "gen:api": "openapi-typescript http://localhost:8080/v3/api-docs -o src/api/schema.d.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.9.1"
+  }
+}

@@ -18,3 +18,29 @@ cd api
 Migrations live in `src/main/resources/db/migration` and run at start-up.
 
 Decisions: [tech-stack-options.md §9](../docs/tech-stack-options.md#9-decisions).
+
+## Endpoints
+All read-only, JSON, open outlets only. Errors are RFC 9457 problem details. OpenAPI spec at `/v3/api-docs`.
+
+| Endpoint | Notes |
+|---|---|
+| `GET /brands` | Filters `category`, `accepting_franchisees` (yes/no/unknown); outlet counts |
+| `GET /brands/{id}` | Adds per-state outlet counts |
+| `GET /outlets?bbox=minLng,minLat,maxLng,maxLat` | GeoJSON; optional `brand`, `category`, `limit` (max 2000, `truncated` flags a cut) |
+| `GET /outlets/near?lat&lng&radius_km` | Radius at most 20 km, sorted by distance, same filters |
+| `GET /meta` | Latest successful run, per-brand results, source credits |
+| `GET /health` | Liveness |
+
+`GET` responses carry `Cache-Control` (brands 5 min, outlets and meta 1 min). CORS allows the origins in `CORS_ALLOWED_ORIGINS` (comma-separated, default `http://localhost:3000`).
+
+## TypeScript types for the site
+With the API running on :8080: `cd web && npm run gen:api` writes `web/src/api/schema.d.ts`. Commit the result when endpoints change.
+
+## Docker
+```powershell
+docker build -t franchise-api api
+```
+The image runs with `-Xmx256m -XX:+UseSerialGC` (about 200 MB resident). Set `DATABASE_URL` (`jdbc:postgresql://...`), `DATABASE_USER`, `DATABASE_PASSWORD` and `CORS_ALLOWED_ORIGINS` as secrets on Render; Render supplies `PORT`.
+
+## Local JDK
+`JAVA_HOME` must point at JDK 25 or newer; a JDK 21 fails with "release version 25 not supported".
