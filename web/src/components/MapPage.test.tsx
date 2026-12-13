@@ -9,7 +9,7 @@ vi.mock("./MapView", () => ({
     return <div data-testid="map" data-filters={JSON.stringify(p.filters)} />;
   },
 }));
-const api = vi.hoisted(() => ({ getBrands: vi.fn(), getNear: vi.fn() }));
+const api = vi.hoisted(() => ({ getBrands: vi.fn(), getNear: vi.fn(), getMeta: vi.fn() }));
 vi.mock("@/lib/api", async (orig) => ({ ...(await orig<typeof import("@/lib/api")>()), ...api }));
 
 import { MapPage } from "./MapPage";
@@ -28,12 +28,18 @@ async function mount(search = "") {
 
 beforeEach(() => {
   api.getBrands.mockResolvedValue(brands);
+  api.getMeta.mockResolvedValue({ lastSuccessfulRun: { finishedAt: "2026-12-14T01:30:00Z" } });
   api.getNear.mockResolvedValue({ type: "FeatureCollection", features: [], truncated: false });
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: true, media: q, addEventListener() {}, removeEventListener() {} }));
 });
 afterEach(() => { vi.unstubAllGlobals(); Object.defineProperty(navigator, "geolocation", { value: undefined, configurable: true }); });
 
 describe("MapPage", () => {
+  it("passesTheLastRunDateToTheMap", async () => {
+    await mount();
+    expect(h.map.dataUpdated).toBe("2026-12-14T01:30:00Z");
+  });
+
   it("loadsFiltersFromTheUrl", async () => {
     await mount("?brand=tealive&state=selangor&open=1");
     expect(filtersShown()).toMatchObject({ brands: ["tealive"], state: "selangor", open: true });

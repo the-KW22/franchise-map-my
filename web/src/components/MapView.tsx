@@ -37,6 +37,7 @@ type Props = {
   onCountChange?(count: number | null): void;
   /** Lift the attribution above a bottom card on phones. */
   attributionLift?: boolean;
+  dataUpdated?: string;
 };
 
 // The worker file is copied to public/ by scripts/copy-maplibre-worker.mjs.
@@ -72,6 +73,7 @@ export function MapView({
   userLocation,
   onCountChange,
   attributionLift,
+  dataUpdated,
 }: Props) {
   const mapRef = useRef<MapRef>(null);
   const mapInstance = useRef<MaplibreMap | null>(null);
@@ -303,7 +305,7 @@ export function MapView({
         )}
         {empty && <p className="rounded bg-neutral-900/85 px-2 py-1 text-white">No outlets in this view.</p>}
       </div>
-      <Attribution lifted={attributionLift} />
+      <Attribution lifted={attributionLift} updated={dataUpdated} />
     </div>
   );
 }

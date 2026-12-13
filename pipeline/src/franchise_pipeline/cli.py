@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import typer
 
-from . import load, merge, report, runner
+from . import deploy_hook, load, merge, report, runner
 from .brands import load_brands, select_brands
 from .config import load_settings
 from .db import connect
@@ -21,6 +22,7 @@ app = typer.Typer(
 )
 
 BrandsOpt = typer.Option(None, "--brands", "-b", help="Comma-separated brand ids (default: all).")
+SummaryOpt = typer.Option(None, "--summary-file", help="Also write the report here.")
 RunOpt = typer.Option(..., "--run-id", "-r", help="The run folder under data/raw/.")
 
 
@@ -128,13 +130,34 @@ def merge_cmd(run: int = typer.Option(..., "--run", help="Database run id printe
 
 @app.command("run")
 def run_cmd(
-    brands: str = BrandsOpt, trigger: str = typer.Option("manual", help="manual or schedule")
+    brands: str = BrandsOpt,
+    trigger: str = typer.Option("manual", help="manual or schedule"),
+    summary_file: Path = SummaryOpt,
+    deploy: bool = typer.Option(
+        False, "--deploy", help="Call VERCEL_DEPLOY_HOOK_URL if every brand succeeded."
+    ),
 ):
     """The whole pipeline for the chosen brands. Exits 1 if any brand failed or was skipped."""
     settings, selected = _brands(brands)
     run_id, results, text = runner.run_pipeline(settings, selected, trigger, echo=typer.echo)
     typer.echo("\n" + text)
-    raise typer.Exit(report.exit_code(results))
+    code = report.exit_code(results)
+    note = ""
+    if deploy:
+        if not deploy_hook.should_deploy(report.overall_status(results)):
+            note = "Site rebuild: not triggered (the run was not fully successful)."
+        elif not settings.deploy_hook_url:
+            note = "Site rebuild: not triggered (VERCEL_DEPLOY_HOOK_URL is not set)."
+        else:
+            try:
+                deploy_hook.trigger(settings.deploy_hook_url)
+                note = "Site rebuild: triggered."
+            except RuntimeError as e:
+                note, code = f"Site rebuild: FAILED, {e}.", 1
+        typer.echo(note)
+    if summary_file:
+        summary_file.write_text(text + ("\n\n" + note if note else "") + "\n", encoding="utf-8")
+    raise typer.Exit(code)
 
 
 @app.command("report")

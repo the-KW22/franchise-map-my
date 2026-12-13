@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getBrands, getNear, type Brand } from "@/lib/api";
+import { getBrands, getMeta, getNear, type Brand } from "@/lib/api";
 import { MALAYSIA_BOUNDS } from "@/lib/config";
 import { parseUrlState, toUrlParams, type Filters, type View } from "@/lib/filters";
 import { CITIES, STATES } from "@/lib/places";
@@ -33,6 +33,7 @@ export function MapPage() {
   const [flyTo, setFlyTo] = useState<FlyTo>();
   const [me, setMe] = useState<{ lat: number; lng: number }>();
   const [message, setMessage] = useState<string | null>(null);
+  const [dataUpdated, setDataUpdated] = useState<string>();
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -44,6 +45,14 @@ export function MapPage() {
         setFilters((f) => (f.brands.every((b) => known.includes(b)) ? f : { ...f, brands: f.brands.filter((b) => known.includes(b)) }));
       })
       .catch(() => {});
+    return () => ctrl.abort();
+  }, []);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    getMeta(ctrl.signal)
+      .then((m) => setDataUpdated(m.lastSuccessfulRun?.finishedAt))
+      .catch(() => {}); // the date is a bonus
     return () => ctrl.abort();
   }, []);
 
@@ -111,6 +120,7 @@ export function MapPage() {
         flyTo={flyTo}
         userLocation={me}
         attributionLift={!!selected}
+        dataUpdated={dataUpdated}
       />
 
       <div className="absolute inset-x-2 top-2 z-10 flex flex-col gap-1.5 md:max-w-xl">

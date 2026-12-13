@@ -1,0 +1,63 @@
+name: Weekly pipeline
+
+on:
+  schedule:
+    # Monday 03:00 MYT (UTC+8) = Sunday 19:00 UTC. GitHub may start it a few minutes late.
+    - cron: "0 19 * * 0"
+  workflow_dispatch:
+    inputs:
+      brands:
+        description: "Comma-separated brand ids (empty = all brands)"
+        required: false
+        default: ""
+      deploy:
+        description: "Rebuild the site after a fully successful run"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# Never two runs at once: they would race on the same database rows.
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: pipeline
+    env:
+      # Same names the API uses on Render, so one set of values serves both.
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_USER: ${{ secrets.DATABASE_USER }}
+      DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+      VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+      # Passed through env, never spliced into the script, so an input cannot inject shell.
+      BRANDS: ${{ inputs.brands }}
+      DEPLOY: ${{ github.event_name == 'schedule' || inputs.deploy }}
+      TRIGGER: ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Run the pipeline
+        run: |
+          args=(run --trigger "$TRIGGER" --summary-file "$RUNNER_TEMP/summary.txt")
+          [ -n "$BRANDS" ] && args+=(--brands "$BRANDS")
+          [ "$DEPLOY" = "true" ] && args+=(--deploy)
+          uv run pipeline "${args[@]}"
+      - name: Show the report in the job summary
+        if: always()
+        run: |
+          {
+            echo "## Pipeline run"
+            echo '```'
+            cat "$RUNNER_TEMP/summary.txt" 2>/dev/null || echo "No report: the run stopped before it finished."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
