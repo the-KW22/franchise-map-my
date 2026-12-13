@@ -19,6 +19,13 @@ describe("OutletCard", () => {
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
+  it("saysWhenTheLocationIsOnlyApproximate", () => {
+    const { rerender } = render(<OutletCard outlet={outlet} brandName="Tealive" onClose={() => {}} />);
+    expect(screen.queryByText(/Approximate location/)).toBeNull();
+    rerender(<OutletCard outlet={{ ...outlet, approximate: true }} brandName="Tealive" onClose={() => {}} />);
+    expect(screen.getByText(/Approximate location/)).toBeInTheDocument();
+  });
+
   it("omitsSourceLinkWhenMissing", () => {
     render(<OutletCard outlet={{ ...outlet, sourceUrl: undefined }} brandName="Tealive" onClose={() => {}} />);
     expect(screen.queryByRole("link", { name: /Source/ })).toBeNull();

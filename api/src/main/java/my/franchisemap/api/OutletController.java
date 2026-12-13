@@ -9,7 +9,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Outlets as GeoJSON. Only open outlets are served. */
+/**
+ * Outlets as GeoJSON. Only open outlets are served. {@code approximate} is present (true) only when the pin is the
+ * middle of the outlet's postcode area rather than its own address.
+ */
 @RestController
 class OutletController {
 
@@ -18,7 +21,7 @@ class OutletController {
 
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	record Props(String id, String brandId, String name, String address, String postcode, String city, String state,
-			String sourceUrl, Double distanceKm) {
+			String sourceUrl, Double distanceKm, Boolean approximate) {
 	}
 
 	record Feature(String type, Point geometry, Props properties) {
@@ -74,7 +77,7 @@ class OutletController {
 		// The envelope prefilter lets the GiST index do the work; one degree is at least ~100 km here.
 		var rows = filter.bind(jdbc.sql("""
 				SELECT o.id, o.brand_id, o.name, o.address, o.postcode, o.city, s.slug AS state, o.source_url,
-				       ST_X(o.geom) AS lng, ST_Y(o.geom) AS lat,
+				       o.location_approximate, ST_X(o.geom) AS lng, ST_Y(o.geom) AS lat,
 				       ST_Distance(o.geom::geography, q.pt::geography) / 1000 AS distance_km
 				FROM (SELECT ST_SetSRID(ST_MakePoint(:lng, :lat), 4326) AS pt) q
 				JOIN outlets o ON o.geom && ST_Expand(q.pt, :deg)
@@ -92,7 +95,7 @@ class OutletController {
 
 	private static final String SELECT = """
 			SELECT o.id, o.brand_id, o.name, o.address, o.postcode, o.city, s.slug AS state, o.source_url,
-			       ST_X(o.geom) AS lng, ST_Y(o.geom) AS lat
+			       o.location_approximate, ST_X(o.geom) AS lng, ST_Y(o.geom) AS lat
 			FROM outlets o
 			JOIN brands b ON b.id = o.brand_id
 			LEFT JOIN states s ON s.id = o.state_id
@@ -101,7 +104,8 @@ class OutletController {
 	private static Feature row(java.sql.ResultSet rs, int n) throws java.sql.SQLException {
 		Double distance = hasColumn(rs, "distance_km") ? Math.round(rs.getDouble("distance_km") * 100) / 100.0 : null;
 		var props = new Props(rs.getString("id"), rs.getString("brand_id"), rs.getString("name"), rs.getString("address"),
-				rs.getString("postcode"), rs.getString("city"), rs.getString("state"), rs.getString("source_url"), distance);
+				rs.getString("postcode"), rs.getString("city"), rs.getString("state"), rs.getString("source_url"), distance,
+				rs.getBoolean("location_approximate") ? Boolean.TRUE : null);
 		return new Feature("Feature", new Point("Point", List.of(rs.getDouble("lng"), rs.getDouble("lat"))), props);
 	}
 

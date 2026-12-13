@@ -1,12 +1,17 @@
 """Geocoding with Nominatim (OpenStreetMap data, ODbL). At most 1 request/s, and every address
-is looked up once: results, including misses, are cached (geocode_cache table, or memory)."""
+is looked up once: results, including misses, are cached (geocode_cache table, or memory).
+
+An address is tried at street level first (full, then with unit/lot/floor fragments removed). If
+none of those is found, the postcode and town are tried and the result is flagged `approximate`:
+the pin is the middle of the postcode area, not the shop. Misses cached by an older version of
+these rules are looked up again (see GEOCODE_VERSION)."""
 
 from __future__ import annotations
 
 import re
 import time
 from collections.abc import Callable
-from typing import Protocol
+from typing import NamedTuple, Protocol
 
 import psycopg
 from geopy.exc import GeopyError
@@ -16,6 +21,35 @@ from .config import USER_AGENT
 
 LatLng = tuple[float, float]
 
+# Bump when the query rules change: cached misses from an older version are tried again.
+GEOCODE_VERSION = "nominatim-2"
+
+
+class Located(NamedTuple):
+    lat: float
+    lng: float
+    approximate: bool = False  # True: postcode-level pin, not the outlet's own address
+
+
+_STREET_WORD = re.compile(
+    r"\b(jalan|jln|lorong|lrg|persiaran|lebuh|lebuhraya|susur|lengkok|solok|medan|taman|bandar|"
+    r"pusat|kampung|kg|seksyen|section|desa|wisma|menara|plaza|mall|jaya)\b",
+    re.I,
+)
+# A fragment that only locates the unit inside a building: "Lot 7A", "No 1", "Tingkat 1", "G-12".
+_UNIT_PART = re.compile(
+    r"^(?:(?:lot|unit|no|nos|level|lvl|aras|tingkat|tkt|floor|fl|blok|block|ground|lower|upper|"
+    r"first|second|third|fourth|fifth|mezzanine|gf|lg|ug)\b.*|[a-z]{0,3}\d[\w\-/&.]*|[\d\s&/\-]+)$",
+    re.I,
+)
+_POSTCODE = re.compile(r"\b\d{5}\b")
+
+
+def _is_unit_part(part: str) -> bool:
+    if re.fullmatch(r"\d{5}", part) or _STREET_WORD.search(part):
+        return False
+    return bool(_UNIT_PART.match(part))
+
 
 def address_key(address: str) -> str:
     """The cache key: lower case, punctuation and extra spaces removed."""
@@ -23,18 +57,18 @@ def address_key(address: str) -> str:
 
 
 class GeocodeCache(Protocol):
-    def get(self, key: str) -> tuple[bool, LatLng | None] | None: ...
-    def put(self, key: str, point: LatLng | None) -> None: ...
+    def get(self, key: str) -> tuple[bool, Located | None] | None: ...
+    def put(self, key: str, point: Located | None) -> None: ...
 
 
 class MemoryCache:
     def __init__(self) -> None:
-        self.data: dict[str, LatLng | None] = {}
+        self.data: dict[str, Located | None] = {}
 
     def get(self, key: str):
         return (self.data[key] is not None, self.data[key]) if key in self.data else None
 
-    def put(self, key: str, point: LatLng | None) -> None:
+    def put(self, key: str, point: Located | None) -> None:
         self.data[key] = point
 
 
@@ -44,24 +78,32 @@ class DbCache:
 
     def get(self, key: str):
         row = self.conn.execute(
-            "SELECT found, ST_Y(geom), ST_X(geom) FROM geocode_cache WHERE address_key = %s", (key,)
+            "SELECT found, ST_Y(geom), ST_X(geom), precision, provider "
+            "FROM geocode_cache WHERE address_key = %s",
+            (key,),
         ).fetchone()
         if row is None:
             return None
-        return (True, (row[1], row[2])) if row[0] else (False, None)
+        if row[0]:
+            return True, Located(row[1], row[2], row[3] == "postcode")
+        # A miss from older rules is not final: look the address up again.
+        return (False, None) if row[4] == GEOCODE_VERSION else None
 
-    def put(self, key: str, point: LatLng | None) -> None:
+    def put(self, key: str, point: Located | None) -> None:
         self.conn.execute(
-            """INSERT INTO geocode_cache (address_key, found, geom)
-               VALUES (%s, %s, CASE WHEN %s THEN ST_SetSRID(ST_MakePoint(%s, %s), 4326) END)
+            """INSERT INTO geocode_cache (address_key, found, geom, precision, provider)
+               VALUES (%s, %s, CASE WHEN %s THEN ST_SetSRID(ST_MakePoint(%s, %s), 4326) END, %s, %s)
                ON CONFLICT (address_key) DO UPDATE
-               SET found = EXCLUDED.found, geom = EXCLUDED.geom, fetched_at = now()""",
+               SET found = EXCLUDED.found, geom = EXCLUDED.geom, precision = EXCLUDED.precision,
+                   provider = EXCLUDED.provider, fetched_at = now()""",
             (
                 key,
                 point is not None,
                 point is not None,
-                point[1] if point else 0,
-                point[0] if point else 0,
+                point.lng if point else 0,
+                point.lat if point else 0,
+                "postcode" if point and point.approximate else "street",
+                GEOCODE_VERSION,
             ),
         )
         self.conn.commit()
@@ -99,33 +141,56 @@ class Geocoder:
         self._last = self._clock()
 
     @staticmethod
-    def _queries(address: str) -> list[str]:
-        """The full address, then without the lot/unit part(s) in front, which Nominatim often does
-        not know. Never coarser than street level: town-level pins would collapse neighbouring outlets."""
+    def _with_country(q: str) -> str:
+        return q if "malaysia" in q.lower() else f"{q}, Malaysia"
+
+    @classmethod
+    def _queries(cls, address: str) -> list[tuple[str, bool]]:
+        """(query, approximate) in the order to try. Street level first: the address as given, then
+        without the lot/unit part(s) in front, then with every unit/floor fragment removed. The last
+        resort is the postcode and town, which gives a pin in the postcode area (approximate)."""
         parts = [p.strip() for p in address.split(",") if p.strip()]
-        out = []
+        street: list[str] = []
         for skip in range(3):
             if len(parts) - skip >= 2 or skip == 0:
-                q = ", ".join(parts[skip:]) or address
-                out.append(q if "malaysia" in q.lower() else f"{q}, Malaysia")
+                street.append(", ".join(parts[skip:]) or address)
+        cleaned = [p for p in parts if not _is_unit_part(p)]
+        if cleaned:
+            street.append(", ".join(cleaned))
+            if len(cleaned) >= 3:
+                street.append(", ".join(cleaned[1:]))
+        m = _POSTCODE.search(address)
+        fallback = None
+        if m:
+            tail = address[m.start() :].strip(" ,")
+            fallback = cls._with_country(re.sub(r"\s+,", ",", tail))
+        out: list[tuple[str, bool]] = []
+        for q in street:
+            q = cls._with_country(q)
+            # a query that is only the postcode part is the approximate fallback, whatever made it
+            if q != fallback and (q, False) not in out:
+                out.append((q, False))
+        if fallback:
+            out.append((fallback, True))
         return out
 
-    def geocode(self, address: str) -> LatLng | None:
+    def geocode(self, address: str) -> Located | None:
         key = address_key(address)
         if not key:
             return None
         hit = self.cache.get(key)
         if hit is not None:
             return hit[1]
-        point = None
+        found: Located | None = None
         try:
-            for query in self._queries(address):
+            for query, approximate in self._queries(address):
                 self._pause()
                 self.lookups += 1
                 point = self.provider(query)
                 if point:
+                    found = Located(point[0], point[1], approximate)
                     break
         except (GeopyError, OSError):
             return None  # transient: do not cache, try again next run
-        self.cache.put(key, point)
-        return point
+        self.cache.put(key, found)
+        return found

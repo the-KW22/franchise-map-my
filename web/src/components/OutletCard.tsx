@@ -23,6 +23,9 @@ export function OutletCard({ outlet, brandName, onClose }: Props) {
       </h2>
       {outlet.address && <p className="mt-1 text-sm text-neutral-700">{outlet.address}</p>}
       {cityLine && <p className="text-sm text-neutral-700">{cityLine}</p>}
+      {outlet.approximate && (
+        <p className="mt-1 text-xs text-neutral-500">Approximate location: the pin marks the postcode area, not the exact shop.</p>
+      )}
       {isHttp(outlet.sourceUrl) && (
         <a
           href={outlet.sourceUrl}

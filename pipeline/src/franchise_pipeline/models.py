@@ -39,4 +39,6 @@ class CleanOutlet(RawOutlet):
     lat: float
     lng: float
     geocoded: bool = False
+    # postcode-level pin from the geocoder fallback, not the outlet's own address
+    approximate: bool = False
     source_priority: int = 100

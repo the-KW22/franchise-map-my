@@ -59,6 +59,7 @@ def brand_entry(raw_count: int, norm: NormaliseResult) -> dict:
         "fetched": raw_count,
         "kept": len(norm.rows),
         "geocoded": norm.geocoded,
+        "approximate": norm.approximate,
         "rejected": norm.rejected,
         "outside_malaysia": norm.outside_malaysia,
         "geocode_failed": norm.geocode_failed,

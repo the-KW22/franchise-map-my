@@ -129,6 +129,7 @@ export interface components {
             sourceUrl?: string;
             /** Format: double */
             distanceKm?: number;
+            approximate?: boolean;
         };
         Cluster: {
             type?: string;
