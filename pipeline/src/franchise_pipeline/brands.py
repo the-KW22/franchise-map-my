@@ -20,6 +20,8 @@ class BrandConfig(BaseModel):
     id: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     name: str
     category: str
+    # a sentence or two in our own words (not copied from the brand's site)
+    description: str = Field(min_length=1)
     origin: Literal["local", "international", "china"]
     franchise_model: Literal["unit_franchise", "master_franchise_only", "company_owned", "mixed"]
     accepting_franchisees: Literal["yes", "no", "unknown"] = "unknown"

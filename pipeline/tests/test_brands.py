@@ -16,6 +16,7 @@ def base(**kw):
         id="x",
         name="X",
         category="c",
+        description="d",
         origin="local",
         franchise_model="unit_franchise",
         outlet_source="atp:x_my",

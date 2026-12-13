@@ -8,6 +8,7 @@ brands:
   - id: tealive
     name: Tealive
     category: Beverage
+    description: "Malaysian bubble tea chain operated by Loob Holding, with shops across the country."
     origin: local
     franchise_model: unit_franchise
     accepting_franchisees: "yes"
@@ -31,6 +32,7 @@ brands:
   - id: mixue
     name: Mixue
     category: Beverage
+    description: "Chinese ice cream and tea chain that sells unit franchises in Malaysia."
     origin: china
     franchise_model: unit_franchise
     accepting_franchisees: "yes"
@@ -45,6 +47,7 @@ brands:
   - id: marrybrown
     name: Marrybrown
     category: Fast food
+    description: "Malaysian fried chicken and burger chain that offers unit franchises."
     origin: local
     franchise_model: unit_franchise
     accepting_franchisees: "yes"
@@ -68,6 +71,7 @@ brands:
   - id: secret-recipe
     name: Secret Recipe
     category: Restaurant & cafe
+    description: "Malaysian cafe and restaurant chain known for its cakes and casual dining."
     origin: local
     franchise_model: unit_franchise
     accepting_franchisees: unknown
@@ -81,6 +85,7 @@ brands:
   - id: 7-eleven
     name: 7-Eleven Malaysia
     category: Convenience store
+    description: "Convenience store chain run in Malaysia by 7-Eleven Malaysia Holdings, with both company-run and franchised stores."
     origin: international
     franchise_model: mixed
     accepting_franchisees: "yes"
@@ -96,6 +101,7 @@ brands:
   - id: familymart
     name: FamilyMart
     category: Convenience store
+    description: "Japanese convenience store brand run in Malaysia under a master franchise held by QL Resources. Kept as a benchmark: it does not take individual franchisees."
     origin: international
     franchise_model: master_franchise_only
     accepting_franchisees: "no"
@@ -109,6 +115,7 @@ brands:
   - id: q-dees
     name: Q-dees
     category: Education
+    description: "Malaysian early childhood education brand that franchises its preschool centres."
     origin: local
     franchise_model: unit_franchise
     accepting_franchisees: "yes"
@@ -122,6 +129,7 @@ brands:
   - id: cleanpro
     name: Cleanpro
     category: Laundry
+    description: "Self-service laundry brand that franchises its laundry shops."
     origin: local
     franchise_model: unit_franchise
     accepting_franchisees: "yes"
@@ -135,6 +143,7 @@ brands:
   - id: focus-point
     name: Focus Point
     category: Optical
+    description: "Malaysian optical retail group selling spectacles and eyewear under Focus Point and related concepts."
     origin: local
     franchise_model: mixed
     accepting_franchisees: "yes"
@@ -155,6 +164,7 @@ brands:
   - id: anytime-fitness
     name: Anytime Fitness
     category: Fitness
+    description: "24-hour gym brand from the United States, with clubs run by franchise owners and by the corporate operator."
     origin: international
     franchise_model: mixed
     accepting_franchisees: unknown

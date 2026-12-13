@@ -167,6 +167,7 @@ export interface components {
             id?: string;
             name?: string;
             category?: string;
+            description?: string;
             origin?: string;
             franchiseModel?: string;
             acceptingFranchisees?: string;

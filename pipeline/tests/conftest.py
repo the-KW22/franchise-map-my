@@ -18,6 +18,7 @@ def make_brand(brand_id: str = "x-brand", source: str = "locator:x", **kw) -> Br
         id=brand_id,
         name="X Brand",
         category="c",
+        description="d",
         origin="local",
         franchise_model="unit_franchise",
         outlet_source=source,

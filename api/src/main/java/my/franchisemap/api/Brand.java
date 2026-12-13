@@ -12,6 +12,7 @@ public record Brand(
 		String id,
 		String name,
 		String category,
+		String description,
 		String origin,
 		String franchiseModel,
 		String acceptingFranchisees,
@@ -36,7 +37,7 @@ public record Brand(
 	}
 
 	Brand withStateCounts(List<StateCount> counts) {
-		return new Brand(id, name, category, origin, franchiseModel, acceptingFranchisees, franchisorCompany, website,
+		return new Brand(id, name, category, description, origin, franchiseModel, acceptingFranchisees, franchisorCompany, website,
 				franchiseUrl, franchiseFeeMin, franchiseFeeMax, initialCapitalMin, initialCapitalMax, royaltyPct,
 				costSourceUrl, costAsOf, costSourceType, costQuotedText, outletSource, lastRefreshed, outletCount, counts);
 	}
