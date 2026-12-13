@@ -29,10 +29,11 @@ All read-only, JSON, open outlets only. Errors are RFC 9457 problem details. Ope
 | `GET /outlets?bbox=minLng,minLat,maxLng,maxLat` | GeoJSON; optional `brand` (comma-separated, max 20), `category`, `state` (slug), `accepting_franchisees`, `limit` (max 2000, `truncated` flags a cut) |
 | `GET /outlets/near?lat&lng&radius_km` | Radius at most 20 km, sorted by distance, same filters |
 | `GET /outlets/clusters?bbox=…&zoom=0..22` | Open outlets grouped into grid cells (`count` per point, max 2000 cells), same filters |
+| `GET /areas`, `/areas/{state}`, `/areas/{state}/{district}` | State (or `?level=district[&state=]`) statistics: outlets, per 100k residents, brands present and missing |
 | `GET /meta` | Latest successful run, per-brand results, source credits |
 | `GET /health` | Liveness |
 
-`GET` responses carry `Cache-Control` (brands 5 min, outlets and meta 1 min). CORS allows the origins in `CORS_ALLOWED_ORIGINS` (comma-separated, default `http://localhost:3000`).
+`GET` responses carry `Cache-Control` (brands and areas 5 min, outlets and meta 1 min). CORS allows the origins in `CORS_ALLOWED_ORIGINS` (comma-separated, default `http://localhost:3000`).
 
 ## TypeScript types for the site
 With the API running on :8080: `cd web && npm run gen:api` writes `web/src/api/schema.d.ts`. Commit the result when endpoints change.

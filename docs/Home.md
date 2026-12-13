@@ -33,13 +33,15 @@ New decisions, or changes to old ones, go in [`adr/`](adr/) as `NNNN-short-title
 - [ADR-0007: Map UI design choices](adr/0007-map-ui-design-choices.md)
 - [ADR-0008: Slim the basemap style for first paint](adr/0008-slim-basemap-style.md)
 - [ADR-0009: Weekly run, deploy hook and last-updated date](adr/0009-weekly-run-and-deploy-hook.md)
+- [ADR-0010: Brand pages and cost provenance](adr/0010-brand-pages-and-cost-provenance.md)
+- [ADR-0011: Area statistics, `/areas` and state pages](adr/0011-area-pages.md)
 
 ## Dev log
 One note per working day in [`log/`](log/), from [the dev log template](templates/Dev%20log.md). In Obsidian the daily-note button creates it for you.
 
 - [2026-12-11](log/2026-12-11.md): planning finished, Milestones 0 and 1 (pipeline v1) built
 - [2026-12-12](log/2026-12-12.md): Milestone 2 (API v1) built, merged and deployed to Render
-- [2026-12-13](log/2026-12-13.md): Milestone 3 live on Vercel, first-paint performance pass, Milestone 4 automation (PR #64)
+- [2026-12-13](log/2026-12-13.md): Milestone 3 live on Vercel, first-paint performance pass, Milestone 4 automation (PR #64), Milestone 5 brand pages and costs (PR #65)
 
 ## Raw sessions
 Unedited records of a working session (observations, mistakes, decisions), kept in [`raw/`](raw/). Facts worth keeping are copied ("ingested") into the notes above, and each raw note lists where.
@@ -48,6 +50,7 @@ Unedited records of a working session (observations, mistakes, decisions), kept 
 - [2026-12-12: Milestone 2, API v1](raw/2026-12-12-m2-api-session.md)
 - [2026-12-13: Milestone 3 deploy and first-paint performance](raw/2026-12-13-m3-deploy-perf-session.md)
 - [2026-12-13: Milestone 4, automation and operations](raw/2026-12-13-m4-automation-session.md)
+- [2026-12-13: Milestone 5, brand pages and costs](raw/2026-12-13-m5-brand-pages-session.md)
 
 ## Specs and plans (Superpowers)
 When the Superpowers plugin is on, design docs go in [`superpowers/specs/`](superpowers/specs/) and implementation plans in [`superpowers/plans/`](superpowers/plans/), one file per issue: `YYYY-MM-DD-<issue#>-<name>.md`.

@@ -136,6 +136,13 @@ def merge_brand(
     return result
 
 
+def refresh_area_stats(conn: psycopg.Connection) -> None:
+    """Rebuild the per-area outlet counts that the /areas endpoints read (migration V6).
+    Call once after a run's brands are merged; the view only counts open outlets."""
+    conn.execute("REFRESH MATERIALIZED VIEW area_brand_counts")
+    conn.commit()
+
+
 def merge_run(
     conn: psycopg.Connection, run_id: int, brand_ids: list[str], today: date | None = None
 ) -> dict[str, BrandMerge]:

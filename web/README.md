@@ -4,7 +4,7 @@ The public site: Next.js (App Router) + TypeScript, with MapLibre through react-
 
 It reads data only from the [`api/`](../api/) service. Types are generated from the API's OpenAPI spec with `openapi-typescript`.
 
-**Status:** map page built (M3, #30 to #34): full-screen MapLibre map with server-side clusters, filters in the URL, search, near me and an outlet card. Brand pages (`/brands/[id]`, built at deploy time, rebuilt daily at most) and the sortable compare table (`/brands`) added in M5 (#39, #40).
+**Status:** map page built (M3, #30 to #34): full-screen MapLibre map with server-side clusters, filters in the URL, search, near me and an outlet card. Brand pages (`/brands/[id]`, built at deploy time, rebuilt daily at most) and the sortable compare table (`/brands`) added in M5 (#39, #40). State pages (`/areas`, `/areas/[state]`, same build and revalidate pattern) added in M6 (#43).
 
 ```powershell
 cd web

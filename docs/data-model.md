@@ -8,10 +8,12 @@ All geometry is SRS 4326 (WGS 84). For distances in metres, cast to `geography` 
 |---|---|---|
 | `states` | Reference: state polygons and population | `geom` MultiPolygon, GiST index, unique `slug` |
 | `districts` | Reference: district polygons and population | FK `state_id`, `geom` MultiPolygon, GiST index, unique `(state_id, slug)` |
-| `brands` | One row per franchise brand, loaded from `brands.yaml` | `id` is a lowercase slug. Enums are checked: `origin`, `franchise_model`, `accepting_franchisees`, `outlet_source`. Cost fields are nullable, but if any is set then `cost_source_url` and `cost_as_of` must be set too (the pipeline also requires `cost_source_type`: official, media or blog, and `cost_quoted_text`, a short snippet from the source). One source per brand |
+| `brands` | One row per franchise brand, loaded from `brands.yaml` | `id` is a lowercase slug. Enums are checked: `origin`, `franchise_model`, `accepting_franchisees`, `outlet_source`. Each brand also has a short `description` (our own words, from `brands.yaml`). Cost fields are nullable, but if any is set then `cost_source_url` and `cost_as_of` must be set too (the pipeline also requires `cost_source_type`: official, media or blog, and `cost_quoted_text`, a short snippet from the source). One source per brand |
 | `outlets` | The published outlets | `id` = `{brand_id}:{source_ref}` (checked). `geom` Point with GiST index. `first_seen`, `last_seen`, `status` (`open`/`closed`), `missed_runs` for the 2-run closure rule. Never deleted, only closed |
 | `staging_outlets` | One run's normalised rows, before merge | Tagged with `run_id` (cascade delete). `source_priority`: lower wins when deduplicating. `state_id` and `district_id` are filled during merge |
 | `geocode_cache` | Nominatim results, so each address is looked up once | `address_key` is the normalised address; `found = false` caches misses |
+| `area_brand_counts` | Materialized view: open outlets per brand per state and district (V6) | Refreshed by the pipeline after each run's merge. Unique index `(level, area_id, brand_id)` |
+| `area_stats` | View: per area totals, `outlets_per_100k`, `brands_present`, `brands_missing` | Reads `area_brand_counts`, `states`, `districts`, `brands`. Missing = brands with `accepting_franchisees <> 'no'` and no open outlet there ([ADR-0011](adr/0011-area-pages.md)) |
 | `pipeline_runs` | One row per run | `status`: running, success, partial, failed. `brand_results` jsonb holds per-brand counts for the 70% rule and the run report |
 
 ## How the pipeline uses these tables
@@ -19,6 +21,7 @@ All geometry is SRS 4326 (WGS 84). For distances in metres, cast to `geography` 
 - **`pipeline_runs`** row is created first; `brand_results` ends up as `{brand: {status: ok|skipped|failed, fetched, kept, geocoded, rejected, staged, merged, previous, new, updated, closed, missing, no_area, reason, error}}`. `previous` is the `merged` count of the last run in which the brand was `ok`.
 - **`staging_outlets`** holds one run's rows. The merge assigns `state_id`/`district_id`, deletes duplicates within 30 m, then upserts into `outlets`.
 - **`outlets`**: an outlet missing from a successful run gets `missed_runs + 1`; at 2 it becomes `closed`. Seen again, it is `open` with `missed_runs = 0`. Skipped or failed brands are not touched. Nothing is deleted, so queries for area statistics must filter `status = 'open'`.
+- After all brands of a run are merged the pipeline refreshes `area_brand_counts`, so area figures change once per run.
 - **`geocode_cache`** keeps both hits and misses by normalised address.
 
 ## How the API reads these tables
@@ -30,6 +33,7 @@ The API only reads ([ADR-0006](adr/0006-api-v1-design-choices.md)). It serves ro
 | `GET /outlets?bbox=` | `outlets`, `brands`, `states` | `outlets_geom_gist` through `geom && ST_MakeEnvelope(...)` |
 | `GET /outlets/near` | same | `outlets_geom_gist` through an envelope prefilter, then `ST_DWithin` on `geography` |
 | `GET /outlets/clusters?bbox=&zoom=` | `outlets`, `brands`, `states` | `outlets_geom_gist` through the bbox, then `GROUP BY ST_SnapToGrid` (cell = 112.5 / 2^zoom degrees) |
+| `GET /areas`, `/areas/{state}`, `/areas/{state}/{district}` | `area_stats`, `area_brand_counts`, `brands` | unique index on `area_brand_counts`; the tables are tiny (16 + 160 areas) |
 | `GET /meta` | `pipeline_runs` (latest `success` or `partial`) | `pipeline_runs_started_at_idx` |
 
 A bbox query on 20,000 outlets used `outlets_geom_gist` (bitmap index scan, 0.08 ms). Results are capped at 2,000 rows.

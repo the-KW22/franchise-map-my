@@ -15,7 +15,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 class WebConfig implements WebMvcConfigurer {
 
 	/** Seconds a CDN or browser may reuse a response. Data changes weekly, so brands live longest. */
-	private static final Map<String, Integer> MAX_AGE = Map.of("/brands", 300, "/outlets", 60, "/meta", 60);
+	private static final Map<String, Integer> MAX_AGE = Map.of("/brands", 300, "/areas", 300, "/outlets", 60, "/meta", 60);
 
 	private final String[] origins;
 
@@ -41,6 +41,6 @@ class WebConfig implements WebMvcConfigurer {
 					res.setHeader("Cache-Control", "public, max-age=" + age);
 				}
 			}
-		}).addPathPatterns("/brands/**", "/brands", "/outlets/**", "/outlets", "/meta");
+		}).addPathPatterns("/brands/**", "/brands", "/areas/**", "/areas", "/outlets/**", "/outlets", "/meta");
 	}
 }

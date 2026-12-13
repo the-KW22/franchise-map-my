@@ -30,6 +30,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/brands" className="hover:underline">
               Brands
             </Link>
+            <Link href="/areas" className="hover:underline">
+              Areas
+            </Link>
           </nav>
         </header>
         <main className="relative min-h-0 flex-1">{children}</main>
