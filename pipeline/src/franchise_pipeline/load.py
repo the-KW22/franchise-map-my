@@ -13,9 +13,10 @@ from .models import CleanOutlet
 SOURCE_PRIORITY = {"locator": 10, "alltheplaces": 20, "manual": 30, "osm": 40}
 
 BRAND_COLUMNS = [
-    "name", "category", "origin", "franchise_model", "accepting_franchisees", "franchisor_company",
+    "name", "category", "description", "origin", "franchise_model", "accepting_franchisees", "franchisor_company",
     "website", "franchise_url", "franchise_fee_min", "franchise_fee_max", "initial_capital_min",
-    "initial_capital_max", "royalty_pct", "cost_source_url", "cost_as_of", "wikidata_id",
+    "initial_capital_max", "royalty_pct", "cost_source_url", "cost_as_of",
+    "cost_source_type", "cost_quoted_text", "wikidata_id",
 ]  # fmt: skip
 
 

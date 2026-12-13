@@ -65,6 +65,10 @@ export function getBrands(signal?: AbortSignal) {
   return get<Brand[]>("/brands", new URLSearchParams(), signal);
 }
 
+export function getBrand(id: string, signal?: AbortSignal) {
+  return get<Brand>(`/brands/${encodeURIComponent(id)}`, new URLSearchParams(), signal);
+}
+
 export function getMeta(signal?: AbortSignal) {
   return get<Meta>("/meta", new URLSearchParams(), signal);
 }

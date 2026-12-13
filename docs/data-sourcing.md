@@ -82,7 +82,15 @@ Downloading ATP data: `https://data.alltheplaces.xyz/runs/latest.json` returns l
 **Keep:** brand, outlet name, address, postcode, city, state, lat/lng, source, source ref/URL, first_seen, last_seen.
 **Don't keep:** phone numbers, owner or manager names, emails. Small franchise outlets sometimes list a franchisee's **personal mobile number**, and storing that adds PDPA risk for no benefit (see §5).
 
+### 3.3b How the fetchers behave (built 2026-12-11)
+- **One client for everything:** identifying User-Agent, at most 1 request per second per host, retries with backoff on 429/5xx (never on 4xx), every response saved under `data/raw/<run>/` for replay. Choices: [ADR-0005](adr/0005-pipeline-design-choices.md).
+- **ATP without the 3 GB download:** the fetcher reads the zip's index and one spider file with HTTP range requests (about 3 requests).
+- **Ordinary AJAX headers are fine, workarounds are not:** Secret Recipe's endpoint wants `Accept: application/json` and `X-Requested-With`. Nothing is spoofed, and a 403 is a stop, not a puzzle.
+- **Not stored:** phone numbers and emails appear in several sources (ATP, Secret Recipe, Q-dees, Focus Point). The models have no field for them, so they cannot reach the database (PDPA).
+- **Cost of politeness:** Q-dees takes about 4.5 minutes (one page per centre); Tealive, Marrybrown, Focus Point and Cleanpro geocoding is about 1,400 lookups on a first run, cached afterwards.
+
 ### 3.4 Geocoding & admin areas
+*Built 2026-12-11:* Nominatim, 1 request/s, every address looked up once (misses cached too, in `geocode_cache`). If the full address fails it is retried without the lot/unit part in front, never at town level: a town-centre pin would put neighbouring outlets of one brand on the same point and the 30 m dedupe would merge them. Geocoded rows are not marked in the database yet.
 - If the locator gives an address but no coordinates, use **Nominatim** (OSM) through `geopy`, with results cached. Its usage policy allows at most 1 request per second, requires a proper User-Agent and caching, and forbids heavy bulk use. Fine for a few hundred addresses.
 - To assign each outlet a state and district, load geoBoundaries / OSM admin boundaries into PostGIS and use `ST_Contains` in the merge step. Dedupe and closure detection also run as PostGIS SQL.
 - Population by district comes from **OpenDOSM / data.gov.my**.

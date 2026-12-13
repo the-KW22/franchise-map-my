@@ -33,6 +33,23 @@ Note on OSM: Overpass was overloaded (many 502/504 responses), so counts came fr
 
 ---
 
+## Live fetch check (2026-12-11)
+
+Run by the pipeline's own fetchers on 2026-12-11, without a database. Raw notes: [the session record](raw/2026-12-11-m1-pipeline-session.md). Corrections to the sections below are listed here.
+
+| Brand | Fetched | Source used | Corrections |
+|---|---|---|---|
+| Tealive | 745 | locator HTML, 16 state pages | no coordinates, geocoded |
+| Mixue | 215 | OSM `Q107406476` | undercounts vs 700+ in press |
+| Marrybrown | 255 | REST list + `/location/` page | the page has the addresses; individual outlet pages do not |
+| Secret Recipe | 365 | locator JSON | needs `Accept: application/json` and `X-Requested-With: XMLHttpRequest`, else an empty body |
+| 7-Eleven | 2,983 | ASL plugin, 2 requests | **confirmed**: JSON with coordinates; count is above the annual report's 2,700 |
+| FamilyMart | 506 | ATP `familymart_my` | matches |
+| Q-dees | 261 | REST list + 261 centre pages | JSON-LD on each page has coordinates and address |
+| Cleanpro | 133 | `admin-ajax` per state, paged | only some outlet types listed; press says 300+ |
+| Focus Point | 209 | one page | 233 entries before removing repeats; `/store-locator` is not disallowed by `robots.txt` |
+| Anytime Fitness | 73 | ATP `anytime_fitness`, `MY` | press says about 100 clubs |
+
 ## 1. Tealive
 
 - **Official site:** https://www.tealive.com.my/ (200; robots.txt allows `/`, disallows `/shop/`; https://www.tealive.com.my/robots.txt).

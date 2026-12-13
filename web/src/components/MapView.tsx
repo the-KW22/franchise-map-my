@@ -38,6 +38,8 @@ type Props = {
   /** Lift the attribution above a bottom card on phones. */
   attributionLift?: boolean;
   dataUpdated?: string;
+  /** Wheel zooming; turn off for a map embedded in a scrolling page. */
+  scrollZoom?: boolean;
 };
 
 // The worker file is copied to public/ by scripts/copy-maplibre-worker.mjs.
@@ -74,6 +76,7 @@ export function MapView({
   onCountChange,
   attributionLift,
   dataUpdated,
+  scrollZoom = true,
 }: Props) {
   const mapRef = useRef<MapRef>(null);
   const mapInstance = useRef<MaplibreMap | null>(null);
@@ -241,6 +244,7 @@ export function MapView({
         styleDiffing={false}
         initialViewState={initialView ? { latitude: initialView.lat, longitude: initialView.lng, zoom: initialView.z } : { bounds: MALAYSIA_BOUNDS }}
         attributionControl={false}
+        scrollZoom={scrollZoom}
         interactiveLayerIds={["clusters", "outlets"]}
         onStyleData={(e) => start(e.target as unknown as MaplibreMap)}
         onLoad={(e) => start(e.target as unknown as MaplibreMap)}

@@ -13,10 +13,10 @@ import org.springframework.http.HttpStatus;
 class BrandController {
 
 	private static final String SELECT = """
-			SELECT b.id, b.name, b.category, b.origin, b.franchise_model, b.accepting_franchisees,
+			SELECT b.id, b.name, b.category, b.description, b.origin, b.franchise_model, b.accepting_franchisees,
 			       b.franchisor_company, b.website, b.franchise_url, b.franchise_fee_min, b.franchise_fee_max,
 			       b.initial_capital_min, b.initial_capital_max, b.royalty_pct, b.cost_source_url, b.cost_as_of,
-			       b.outlet_source, b.last_refreshed,
+			       b.cost_source_type, b.cost_quoted_text, b.outlet_source, b.last_refreshed,
 			       (SELECT count(*) FROM outlets o WHERE o.brand_id = b.id AND o.status = 'open') AS outlet_count,
 			       NULL AS state_counts
 			FROM brands b

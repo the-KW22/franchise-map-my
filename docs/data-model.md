@@ -8,7 +8,7 @@ All geometry is SRS 4326 (WGS 84). For distances in metres, cast to `geography` 
 |---|---|---|
 | `states` | Reference: state polygons and population | `geom` MultiPolygon, GiST index, unique `slug` |
 | `districts` | Reference: district polygons and population | FK `state_id`, `geom` MultiPolygon, GiST index, unique `(state_id, slug)` |
-| `brands` | One row per franchise brand, loaded from `brands.yaml` | `id` is a lowercase slug. Enums are checked: `origin`, `franchise_model`, `accepting_franchisees`, `outlet_source`. Cost fields are nullable, but if any is set then `cost_source_url` and `cost_as_of` must be set too |
+| `brands` | One row per franchise brand, loaded from `brands.yaml` | `id` is a lowercase slug. Enums are checked: `origin`, `franchise_model`, `accepting_franchisees`, `outlet_source`. Cost fields are nullable, but if any is set then `cost_source_url` and `cost_as_of` must be set too (the pipeline also requires `cost_source_type`: official, media or blog, and `cost_quoted_text`, a short snippet from the source). One source per brand |
 | `outlets` | The published outlets | `id` = `{brand_id}:{source_ref}` (checked). `geom` Point with GiST index. `first_seen`, `last_seen`, `status` (`open`/`closed`), `missed_runs` for the 2-run closure rule. Never deleted, only closed |
 | `staging_outlets` | One run's normalised rows, before merge | Tagged with `run_id` (cascade delete). `source_priority`: lower wins when deduplicating. `state_id` and `district_id` are filled during merge |
 | `geocode_cache` | Nominatim results, so each address is looked up once | `address_key` is the normalised address; `found = false` caches misses |

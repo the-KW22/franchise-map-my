@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, getClusters, getOutlets } from "./api";
+import { ApiError, getBrand, getClusters, getOutlets } from "./api";
 
 function mockFetch(body: unknown, status = 200) {
   const fn = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
@@ -10,6 +10,12 @@ function mockFetch(body: unknown, status = 200) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("api client", () => {
+  it("getBrandEncodesTheIdAndThrowsOn404", async () => {
+    const fn = mockFetch({ detail: "No brand with id a b" }, 404);
+    await expect(getBrand("a b")).rejects.toMatchObject({ status: 404 });
+    expect(fn.mock.calls[0][0]).toMatch(/\/brands\/a%20b$/);
+  });
+
   it("buildsOutletsQueryWithCommaBrands", async () => {
     const fn = mockFetch({ type: "FeatureCollection", features: [], truncated: false });
     await getOutlets({ bbox: [100, 1, 102, 3], filters: { brands: ["a", "b"], open: true, state: "selangor" } });

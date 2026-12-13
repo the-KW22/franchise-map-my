@@ -167,6 +167,7 @@ export interface components {
             id?: string;
             name?: string;
             category?: string;
+            description?: string;
             origin?: string;
             franchiseModel?: string;
             acceptingFranchisees?: string;
@@ -181,6 +182,8 @@ export interface components {
             costSourceUrl?: string;
             /** Format: date */
             costAsOf?: string;
+            costSourceType?: string;
+            costQuotedText?: string;
             outletSource?: string;
             /** Format: date-time */
             lastRefreshed?: string;
