@@ -21,6 +21,7 @@ class Settings:
     brands_file: Path
     manual_dir: Path
     raw_dir: Path
+    deploy_hook_url: str | None = None
 
     def connect_kwargs(self) -> dict[str, str]:
         kwargs = {}
@@ -49,4 +50,5 @@ def load_settings() -> Settings:
         brands_file=Path(env.get("PIPELINE_BRANDS_FILE", data / "brands.yaml")),
         manual_dir=data / "manual",
         raw_dir=Path(env.get("PIPELINE_RAW_DIR", data / "raw")),
+        deploy_hook_url=env.get("VERCEL_DEPLOY_HOOK_URL") or None,
     )

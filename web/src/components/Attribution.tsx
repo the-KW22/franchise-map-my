@@ -1,5 +1,13 @@
 /** Always-visible map credits (OpenFreeMap style, OpenMapTiles schema, OpenStreetMap data). */
-export function Attribution({ lifted = false }: { lifted?: boolean }) {
+/** "13 Dec 2026" from an ISO timestamp, in Malaysia time; "" if it does not parse. */
+export function formatUpdated(iso?: string): string {
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
+}
+
+export function Attribution({ lifted = false, updated }: { lifted?: boolean; updated?: string }) {
+  const date = formatUpdated(updated);
   return (
     <div
       data-testid="attribution"
@@ -18,6 +26,7 @@ export function Attribution({ lifted = false }: { lifted?: boolean }) {
       <a className="underline" href="https://openmaptiles.org" target="_blank" rel="noopener noreferrer">
         OpenMapTiles
       </a>
+      {date && <span data-testid="last-updated"> · Data updated {date}</span>}
     </div>
   );
 }

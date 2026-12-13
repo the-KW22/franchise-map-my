@@ -19,6 +19,7 @@ This `docs/` folder is the project's wiki. Open it as an **Obsidian vault** (Ope
 | [Brand verification, batch 1](brand-verification.md) | Per-brand locator endpoints, counts, franchise model, official costs |
 | [Tech stack options](tech-stack-options.md) | All options compared, with the reasoning behind each choice |
 | [Data model](data-model.md) | Every database table, area-data sources and licences |
+| [Lighthouse and first-paint performance](performance/lighthouse-2026-12.md) | Measurements, the Slow 4G analysis, before and after |
 
 ## Decisions (ADRs)
 New decisions, or changes to old ones, go in [`adr/`](adr/) as `NNNN-short-title.md` using [the ADR template](templates/ADR.md).
@@ -28,11 +29,24 @@ New decisions, or changes to old ones, go in [`adr/`](adr/) as `NNNN-short-title
 - [ADR-0003: API build and test setup](adr/0003-api-build-and-test-setup.md)
 - [ADR-0004: Area reference data as a generated migration](adr/0004-area-data-as-generated-migration.md)
 - [ADR-0005: Pipeline design choices](adr/0005-pipeline-design-choices.md)
+- [ADR-0006: API v1 design choices](adr/0006-api-v1-design-choices.md)
+- [ADR-0007: Map UI design choices](adr/0007-map-ui-design-choices.md)
+- [ADR-0008: Slim the basemap style for first paint](adr/0008-slim-basemap-style.md)
+- [ADR-0009: Weekly run, deploy hook and last-updated date](adr/0009-weekly-run-and-deploy-hook.md)
 
 ## Dev log
 One note per working day in [`log/`](log/), from [the dev log template](templates/Dev%20log.md). In Obsidian the daily-note button creates it for you.
 
 - [2026-12-11](log/2026-12-11.md): planning finished, Milestones 0 and 1 (pipeline v1) built
+- [2026-12-12](log/2026-12-12.md): Milestone 2 (API v1) built, merged and deployed to Render
+- [2026-12-13](log/2026-12-13.md): Milestone 3 live on Vercel, first-paint performance pass
+
+## Raw sessions
+Unedited records of a working session (observations, mistakes, decisions), kept in [`raw/`](raw/). Facts worth keeping are copied ("ingested") into the notes above, and each raw note lists where.
+
+- [2026-12-11: Milestone 1, pipeline v1](raw/2026-12-11-m1-pipeline-session.md)
+- [2026-12-12: Milestone 2, API v1](raw/2026-12-12-m2-api-session.md)
+- [2026-12-13: Milestone 3 deploy and first-paint performance](raw/2026-12-13-m3-deploy-perf-session.md)
 
 ## Specs and plans (Superpowers)
 When the Superpowers plugin is on, design docs go in [`superpowers/specs/`](superpowers/specs/) and implementation plans in [`superpowers/plans/`](superpowers/plans/), one file per issue: `YYYY-MM-DD-<issue#>-<name>.md`.
