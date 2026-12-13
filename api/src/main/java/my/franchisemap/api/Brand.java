@@ -25,6 +25,8 @@ public record Brand(
 		BigDecimal royaltyPct,
 		String costSourceUrl,
 		LocalDate costAsOf,
+		String costSourceType,
+		String costQuotedText,
 		String outletSource,
 		OffsetDateTime lastRefreshed,
 		long outletCount,
@@ -36,6 +38,6 @@ public record Brand(
 	Brand withStateCounts(List<StateCount> counts) {
 		return new Brand(id, name, category, origin, franchiseModel, acceptingFranchisees, franchisorCompany, website,
 				franchiseUrl, franchiseFeeMin, franchiseFeeMax, initialCapitalMin, initialCapitalMax, royaltyPct,
-				costSourceUrl, costAsOf, outletSource, lastRefreshed, outletCount, counts);
+				costSourceUrl, costAsOf, costSourceType, costQuotedText, outletSource, lastRefreshed, outletCount, counts);
 	}
 }

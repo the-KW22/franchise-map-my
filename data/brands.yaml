@@ -1,6 +1,8 @@
 # Batch 1: 10 brands. Facts and sources: docs/brand-verification.md (checked 2026-12-11).
 # outlet_source: atp:<spider> | locator:<module in pipeline/src/franchise_pipeline/fetchers> | osm:<Wikidata id> | csv:<file in data/manual>
-# Costs only where the franchisor publishes them; every cost needs cost_source_url + cost_as_of.
+# Costs only where the franchisor publishes them. If a brand has any cost figure it also needs
+# cost_source_url, cost_as_of, cost_source_type (official|media|blog) and cost_quoted_text (a short
+# snippet copied from the source). No figure means "Not publicly disclosed": leave all of them out.
 brands:
   # Quote "yes"/"no" for accepting_franchisees: unquoted YAML turns them into booleans.
   - id: tealive
@@ -17,6 +19,9 @@ brands:
     initial_capital_max: 650000
     cost_source_url: https://tealive.freshdesk.com/en/support/solutions/articles/153000091021-how-can-i-join-tealive-as-a-franchisee-in-malaysia-
     cost_as_of: 2023-11-27
+    # The brand's own support article (not a franchise page), dated 2023-11-27: shown as such.
+    cost_source_type: official
+    cost_quoted_text: "Tealive franchise program investment range from RM400k - RM650k depends on the size of location and store formats."
     wikidata_id: Q95722097
     outlet_source: locator:tealive
     sources:
@@ -52,6 +57,8 @@ brands:
     royalty_pct: 4
     cost_source_url: https://marrybrown.com/corporate/franchise-opportunities/
     cost_as_of: 2026-12-11
+    cost_source_type: official
+    cost_quoted_text: "Start-up Cost RM800,000 - RM1,000,000 Royalty 4% of Gross Sales Franchise Fee RM150,000 per unit"
     wikidata_id: Q3380773
     outlet_source: locator:marrybrown
     sources:
@@ -138,6 +145,8 @@ brands:
     initial_capital_max: 480000
     cost_source_url: https://www.focus-point.com.my/franchise-opportunities/
     cost_as_of: 2026-12-11
+    cost_source_type: official
+    cost_quoted_text: "Investment ranges from RM300,000 to RM480,000, depending on several factors"
     outlet_source: locator:focus_point
     sources:
       - https://www.focus-point.com.my/store-locator/

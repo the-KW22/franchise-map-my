@@ -24,10 +24,32 @@ def base(**kw):
     return {**d, **kw}
 
 
-def test_cost_needs_source_and_date():
+FULL_SOURCE = dict(
+    cost_source_url="https://e.com",
+    cost_as_of="2026-01-01",
+    cost_source_type="official",
+    cost_quoted_text="Royalty 4% of Gross Sales",
+)
+
+
+def test_cost_needs_full_provenance():
     with pytest.raises(ValidationError):
         BrandConfig(**base(royalty_pct=4))
-    BrandConfig(**base(royalty_pct=4, cost_source_url="https://e.com", cost_as_of="2026-01-01"))
+    for missing in FULL_SOURCE:
+        partial = {k: v for k, v in FULL_SOURCE.items() if k != missing}
+        with pytest.raises(ValidationError):
+            BrandConfig(**base(royalty_pct=4, **partial))
+    BrandConfig(**base(royalty_pct=4, **FULL_SOURCE))
+
+
+def test_source_without_cost_rejected():
+    with pytest.raises(ValidationError):
+        BrandConfig(**base(**FULL_SOURCE))
+
+
+def test_bad_source_type_rejected():
+    with pytest.raises(ValidationError):
+        BrandConfig(**base(royalty_pct=4, **{**FULL_SOURCE, "cost_source_type": "rumour"}))
 
 
 @pytest.mark.parametrize("bad", ["nonsense", "osm:123", "ftp:x"])

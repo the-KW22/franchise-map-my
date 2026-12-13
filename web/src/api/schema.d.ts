@@ -181,6 +181,8 @@ export interface components {
             costSourceUrl?: string;
             /** Format: date */
             costAsOf?: string;
+            costSourceType?: string;
+            costQuotedText?: string;
             outletSource?: string;
             /** Format: date-time */
             lastRefreshed?: string;
