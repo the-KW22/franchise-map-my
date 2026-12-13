@@ -46,12 +46,13 @@ def start_run(conn: psycopg.Connection, trigger: str = "manual") -> int:
 def load_staging(conn: psycopg.Connection, run_id: int, rows: list[CleanOutlet]) -> int:
     sql = """INSERT INTO staging_outlets
         (run_id, brand_id, outlet_id, name, address, postcode, city, geom, source, source_ref,
-         source_url, source_priority)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), 4326), %s, %s, %s, %s)
+         source_url, source_priority, location_approximate)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), 4326), %s, %s, %s, %s, %s)
         ON CONFLICT (run_id, outlet_id) DO NOTHING"""
     params = [
         (run_id, r.brand_id, r.outlet_id, r.name, r.address, r.postcode, r.city, r.lng, r.lat,
-         r.source, r.source_ref, r.source_url, SOURCE_PRIORITY.get(r.source, r.source_priority))
+         r.source, r.source_ref, r.source_url, SOURCE_PRIORITY.get(r.source, r.source_priority),
+         r.approximate)
         for r in rows
     ]  # fmt: skip
     with conn.cursor() as cur:

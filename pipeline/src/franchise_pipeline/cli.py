@@ -76,7 +76,7 @@ def normalise(brands: str = BrandsOpt, run_id: str = RunOpt, geocode: bool = Tru
         (run_dir / f"{b.id}.normalise.json").write_text(
             json.dumps(runner.brand_entry(len(raws), norm))
         )
-        typer.echo(f"{b.id}: kept {len(norm.rows)} of {len(raws)} ({norm.geocoded} geocoded, "
+        typer.echo(f"{b.id}: kept {len(norm.rows)} of {len(raws)} ({norm.geocoded} geocoded, {norm.approximate} approximate, "
                    f"{norm.outside_malaysia} outside Malaysia, {norm.geocode_failed} failed to geocode)")  # fmt: skip
 
 

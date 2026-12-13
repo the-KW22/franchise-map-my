@@ -60,7 +60,8 @@ WHERE s.run_id = %(run)s AND s.brand_id = %(brand)s AND ST_Contains(d.geom, s.ge
 """
 
 # Same brand within 30 m is one outlet: cluster (single linkage, metres via EPSG:3857), keep the
-# row with the best source priority, then the smallest id.
+# row with the best source priority, then the smallest id. Postcode-level pins are left out: every
+# outlet of a brand in one postcode shares the same pin, and they are different outlets.
 DEDUPE = """
 WITH clustered AS (
     SELECT id, ROW_NUMBER() OVER (
@@ -68,7 +69,8 @@ WITH clustered AS (
     FROM (
         SELECT id, source_priority, outlet_id,
                ST_ClusterDBSCAN(ST_Transform(geom, 3857), eps := %(metres)s, minpoints := 1) OVER () AS cid
-        FROM staging_outlets WHERE run_id = %(run)s AND brand_id = %(brand)s
+        FROM staging_outlets
+        WHERE run_id = %(run)s AND brand_id = %(brand)s AND NOT location_approximate
     ) c
 )
 DELETE FROM staging_outlets WHERE id IN (SELECT id FROM clustered WHERE rn > 1)
@@ -76,15 +78,16 @@ DELETE FROM staging_outlets WHERE id IN (SELECT id FROM clustered WHERE rn > 1)
 
 UPSERT = """
 INSERT INTO outlets (id, brand_id, name, address, postcode, city, state_id, district_id, geom, source,
-                     source_ref, source_url, first_seen, last_seen, missed_runs, status)
+                     source_ref, source_url, first_seen, last_seen, missed_runs, status, location_approximate)
 SELECT outlet_id, brand_id, name, address, postcode, city, state_id, district_id, geom, source,
-       source_ref, source_url, %(today)s, %(today)s, 0, 'open'
+       source_ref, source_url, %(today)s, %(today)s, 0, 'open', location_approximate
 FROM staging_outlets WHERE run_id = %(run)s AND brand_id = %(brand)s
 ON CONFLICT (id) DO UPDATE SET
     name = EXCLUDED.name, address = EXCLUDED.address, postcode = EXCLUDED.postcode,
     city = EXCLUDED.city, state_id = EXCLUDED.state_id, district_id = EXCLUDED.district_id,
     geom = EXCLUDED.geom, source = EXCLUDED.source, source_ref = EXCLUDED.source_ref,
-    source_url = EXCLUDED.source_url, last_seen = EXCLUDED.last_seen, missed_runs = 0, status = 'open'
+    source_url = EXCLUDED.source_url, location_approximate = EXCLUDED.location_approximate,
+    last_seen = EXCLUDED.last_seen, missed_runs = 0, status = 'open'
 RETURNING (xmax = 0) AS inserted
 """
 

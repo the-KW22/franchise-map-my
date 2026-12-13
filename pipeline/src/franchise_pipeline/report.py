@@ -34,13 +34,13 @@ def render(
     head = f"Run {run_id}: {status}"
     if started and finished:
         head += f" ({(finished - started).total_seconds() / 60:.1f} min)"
-    cols = ["brand", "status", "fetched", "kept", "geocoded", "rejected", "merged", "vs last", "new",
+    cols = ["brand", "status", "fetched", "kept", "geocoded", "approx", "rejected", "merged", "vs last", "new",
             "closed", "no area"]  # fmt: skip
     rows = []
     for brand, r in sorted(results.items()):
         rows.append([
             brand, r["status"], r.get("fetched", 0), r.get("kept", 0), r.get("geocoded", 0),
-            r.get("rejected", 0), r.get("merged", 0), _delta(r), r.get("new", 0), r.get("closed", 0),
+            r.get("approximate", 0), r.get("rejected", 0), r.get("merged", 0), _delta(r), r.get("new", 0), r.get("closed", 0),
             r.get("no_area", 0),
         ])  # fmt: skip
     widths = [max(len(str(x)) for x in [c, *[row[i] for row in rows]]) for i, c in enumerate(cols)]

@@ -44,6 +44,7 @@ class NormaliseResult:
     rows: list[CleanOutlet] = field(default_factory=list)
     outside_malaysia: int = 0
     geocoded: int = 0
+    approximate: int = 0  # of the geocoded rows, how many are postcode-level pins
     geocode_failed: int = 0
     duplicates: int = 0
 
@@ -63,7 +64,7 @@ def normalise(
             continue
         seen.add(raw.outlet_id)
         address = clean_address(raw.address)
-        lat, lng, geocoded = raw.lat, raw.lng, False
+        lat, lng, geocoded, approximate = raw.lat, raw.lng, False, False
         if (
             lat is not None
             and lng is not None
@@ -77,11 +78,12 @@ def normalise(
                 continue
         else:
             point = geocoder.geocode(address) if geocoder and address else None
-            if point is None or not in_malaysia(*point):
+            if point is None or not in_malaysia(point.lat, point.lng):
                 result.geocode_failed += 1
                 continue
-            (lat, lng), geocoded = point, True
+            lat, lng, geocoded, approximate = point.lat, point.lng, True, point.approximate
             result.geocoded += 1
+            result.approximate += approximate
         result.rows.append(
             CleanOutlet(
                 **{
@@ -92,6 +94,7 @@ def normalise(
                     "lat": lat,
                     "lng": lng,
                     "geocoded": geocoded,
+                    "approximate": approximate,
                     "source_priority": source_priority,
                 }
             )

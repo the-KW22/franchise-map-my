@@ -11,7 +11,7 @@ from testcontainers.community.postgres import PostgresContainer
 
 from franchise_pipeline import load, merge, report, runner
 from franchise_pipeline.config import Settings
-from franchise_pipeline.geocode import DbCache, Geocoder
+from franchise_pipeline.geocode import DbCache, Geocoder, Located
 from franchise_pipeline.http import PoliteClient
 from franchise_pipeline.models import CleanOutlet
 
@@ -212,13 +212,35 @@ def test_geocode_cache_looks_each_address_up_once(conn):
         return (3.1, 101.6) if "Found" in q else None
 
     g = Geocoder(DbCache(conn), provider=provider, min_interval=0, sleep=lambda s: None)
-    assert g.geocode("1 Jalan Found, KL") == (3.1, 101.6)
-    assert g.geocode("1  jalan FOUND  KL") == (3.1, 101.6)  # same normalised key
+    assert g.geocode("1 Jalan Found, KL") == Located(3.1, 101.6, False)
+    assert g.geocode("1  jalan FOUND  KL") == Located(3.1, 101.6, False)  # same normalised key
     assert g.geocode("2 Jalan Nowhere") is None and g.geocode("2 Jalan Nowhere") is None
     assert calls[0].endswith("Malaysia") and calls.count("2 Jalan Nowhere, Malaysia") == 1
     assert conn.execute(
         "SELECT count(*) FILTER (WHERE found), count(*) FROM geocode_cache"
     ).fetchone() == (1, 2)
+
+
+def test_geocode_cache_keeps_precision_and_retries_misses_from_older_rules(conn):
+    cache = DbCache(conn)
+    cache.put("a", Located(3.1, 101.6, True))
+    assert cache.get("a") == (True, Located(3.1, 101.6, True))
+    cache.put("b", None)
+    assert cache.get("b") == (False, None)
+    conn.execute("UPDATE geocode_cache SET provider = 'nominatim' WHERE address_key = 'b'")
+    assert cache.get("b") is None  # a miss from an older rules version is looked up again
+
+
+def test_postcode_level_pins_are_not_merged_into_one_outlet(conn):
+    add_brands(conn, "b")
+    rows = [row("b", r, KL).model_copy(update={"approximate": True}) for r in ("a", "b", "c")]
+    rows.append(row("b", "d", KL))  # a street-level pin on the same spot
+    rows.append(row("b", "e", KL))  # and one right next to it: these two are one outlet
+    m = merge_one(conn, "b", rows)
+    assert m.merged == 4
+    assert conn.execute(
+        "SELECT count(*) FILTER (WHERE location_approximate), count(*) FROM outlets WHERE brand_id = 'b'"
+    ).fetchone() == (3, 4)
 
 
 def test_full_run_report_and_exit_code(conn, pg, tmp_path, monkeypatch):

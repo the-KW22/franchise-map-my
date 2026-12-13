@@ -95,6 +95,16 @@ class ReadApiTest {
 	}
 
 	@Test
+	void approximateIsOnlySentForPostcodeLevelPins() throws Exception {
+		jdbc.sql("UPDATE outlets SET location_approximate = true WHERE id = (SELECT min(id) FROM outlets "
+				+ "WHERE status = 'open' AND ST_X(geom) BETWEEN 101.6 AND 101.8 AND ST_Y(geom) BETWEEN 3.0 AND 3.3)")
+				.update();
+		mvc.perform(get("/outlets").param("bbox", "101.6,3.0,101.8,3.3")).andExpect(status().isOk())
+				.andExpect(jsonPath("$.features[?(@.properties.approximate == true)]", hasSize(1)))
+				.andExpect(jsonPath("$.features[?(@.properties.approximate)]", hasSize(1)));
+	}
+
+	@Test
 	void bboxFiltersByBrandAndCategory() throws Exception {
 		String world = "95,0,120,8";
 		mvc.perform(get("/outlets").param("bbox", world).param("brand", "zz-food"))
