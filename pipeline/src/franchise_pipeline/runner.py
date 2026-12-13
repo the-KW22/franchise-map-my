@@ -112,6 +112,7 @@ def run_pipeline(
             results[brand.id].update({k: v for k, v in m.as_dict().items() if k != "status"})
             if m.status != "ok":
                 results[brand.id]["status"] = m.status
+        merge.refresh_area_stats(conn)
     finally:
         if own_client:
             client.close()

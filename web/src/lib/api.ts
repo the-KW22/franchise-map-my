@@ -19,6 +19,32 @@ export type ClusterFeature = {
 };
 export type ClusterCollection = { type: "FeatureCollection"; features: ClusterFeature[] };
 
+/** From GET /areas and /areas/{state}. Written by hand: schema.d.ts is regenerated from a running API (npm run gen:api). */
+export type AreaBrand = {
+  id: string;
+  name: string;
+  category: string;
+  acceptingFranchisees: string;
+  outlets: number;
+  outletsPer100k?: number;
+};
+export type MissingBrand = { id: string; name: string; category: string; acceptingFranchisees: string };
+export type Area = {
+  level: "state" | "district";
+  slug: string;
+  name: string;
+  stateSlug?: string;
+  stateName?: string;
+  population?: number;
+  outlets: number;
+  brandsPresent: number;
+  brandsMissing: number;
+  outletsPer100k?: number;
+  /** Only on the detail endpoints. */
+  brands?: AreaBrand[];
+  missingBrands?: MissingBrand[];
+};
+
 export type Bbox = [number, number, number, number];
 
 /** Any failure to get a good answer from the API. `status` is 0 when the request never got a response. */
@@ -67,6 +93,14 @@ export function getBrands(signal?: AbortSignal) {
 
 export function getBrand(id: string, signal?: AbortSignal) {
   return get<Brand>(`/brands/${encodeURIComponent(id)}`, new URLSearchParams(), signal);
+}
+
+export function getAreas(signal?: AbortSignal) {
+  return get<Area[]>("/areas", new URLSearchParams(), signal);
+}
+
+export function getArea(state: string, signal?: AbortSignal) {
+  return get<Area>(`/areas/${encodeURIComponent(state)}`, new URLSearchParams(), signal);
 }
 
 export function getMeta(signal?: AbortSignal) {

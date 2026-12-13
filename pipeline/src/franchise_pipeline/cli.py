@@ -122,6 +122,7 @@ def merge_cmd(run: int = typer.Option(..., "--run", help="Database run id printe
             m = merge.merge_brand(conn, run, brand_id)
             r.update({k: v for k, v in m.as_dict().items() if k != "status"})
             r["status"] = m.status
+        merge.refresh_area_stats(conn)
         status = report.overall_status(results)
         load.finish_run(conn, run, status, results)
     typer.echo(report.render(run, status, results))

@@ -87,6 +87,28 @@ def test_assigns_state_and_district_and_flags_offshore(conn):
     assert names["kl"] == "Kuala Lumpur" and names["kuching"] == "Sarawak" and names["sea"] is None
 
 
+def area_rows(conn):
+    return conn.execute(
+        "SELECT slug, outlets, brands_present, outlets_per_100k FROM area_stats "
+        "WHERE level = 'state' AND outlets > 0 ORDER BY slug").fetchall()  # fmt: skip
+
+
+def test_area_stats_only_change_on_refresh_and_count_open_outlets(conn):
+    add_brands(conn, "b")
+    kl = [row("b", "kl", KL), row("b", "kl2", (3.15, 101.70)), row("b", "kl3", (3.16, 101.71))]
+    merge_one(conn, "b", kl + [row("b", "k", KUCHING)])
+    assert area_rows(conn) == []  # nothing counted until the run's refresh
+    merge.refresh_area_stats(conn)
+    rows = area_rows(conn)
+    assert [(r[0], r[1], r[2]) for r in rows] == [("kuala-lumpur", 3, 1), ("sarawak", 1, 1)]
+    assert rows[0][3] > 0  # per 100k residents filled from the state's population
+    # a closed outlet (missed twice) drops out of the counts at the next refresh
+    merge_one(conn, "b", kl)
+    merge_one(conn, "b", kl)
+    merge.refresh_area_stats(conn)
+    assert [(r[0], r[1]) for r in area_rows(conn)] == [("kuala-lumpur", 3)]
+
+
 def test_dedupes_same_brand_within_30_metres(conn):
     add_brands(conn, "b", "c")
     near = (KL[0] + 0.0002, KL[1])  # about 22 m
@@ -226,6 +248,7 @@ def test_full_run_report_and_exit_code(conn, pg, tmp_path, monkeypatch):
     ).fetchone()
     assert saved[0] == "partial" and saved[1]["good"]["new"] == 1
     assert (settings.raw_dir / str(run_id) / "good.outlets.json").exists()
+    assert [(r[0], r[1]) for r in area_rows(conn)] == [("kuala-lumpur", 1)]  # refreshed by the run
     assert json.loads((settings.raw_dir / "t" / "bad.json").read_text()) == []
     # the second run shows the change against the first
     _, results2, text2 = runner.run_pipeline(
