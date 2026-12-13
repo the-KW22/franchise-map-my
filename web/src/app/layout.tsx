@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { API_BASE_URL } from "@/lib/config";
+import { API_BASE_URL, MAP_STYLE_URL } from "@/lib/config";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,6 +15,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preconnect" href="https://tiles.openfreemap.org" crossOrigin="" />
         <link rel="preconnect" href={API_BASE_URL} crossOrigin="" />
+        {/* Start these before the JavaScript has loaded; MapLibre and loadStyle() use them later. */}
+        <link rel="preload" href={MAP_STYLE_URL} as="fetch" crossOrigin="anonymous" />
+        <link rel="preload" href="/maplibre-gl-csp-worker.js" as="fetch" crossOrigin="anonymous" />
       </head>
       <body className="flex h-dvh flex-col bg-white text-neutral-900 antialiased">
         <header className="flex h-11 shrink-0 items-center justify-between bg-neutral-900 px-3 text-white">
