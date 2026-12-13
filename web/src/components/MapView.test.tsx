@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({ props: null as any }));
 
 vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));
 vi.mock("maplibre-gl", () => ({ default: { setWorkerUrl: vi.fn() } }));
+vi.mock("@/lib/mapStyle", () => ({ loadStyle: () => Promise.resolve("slim-style") }));
 vi.mock("react-map-gl/maplibre", async () => {
   const React = await import("react");
   const Map = React.forwardRef((props: any, ref: any) => {
@@ -53,6 +54,28 @@ beforeEach(() => { vi.useFakeTimers(); api.getClusters.mockReset(); api.getOutle
 afterEach(() => vi.useRealTimers());
 
 describe("MapView", () => {
+  it("requestsDataAtFirstStyleDataWithoutWaitingForLoad", async () => {
+    api.getClusters.mockResolvedValue(cluster(7));
+    render(<MapView {...baseProps} />);
+    await act(async () => { h.props.onStyleData({ target: fakeMap(5) }); });
+    expect(api.getClusters).toHaveBeenCalledTimes(1); // no debounce wait, no "load" needed
+    expect(dataOf("clusters").features[0].properties.count).toBe(7);
+  });
+
+  it("doesNotRefetchWhenLoadFollowsStyleData", async () => {
+    api.getClusters.mockResolvedValue(cluster(7));
+    render(<MapView {...baseProps} />);
+    await act(async () => { h.props.onStyleData({ target: fakeMap(5) }); });
+    await act(async () => { h.props.onStyleData({ target: fakeMap(5) }); h.props.onLoad({ target: fakeMap(5) }); vi.advanceTimersByTime(500); });
+    expect(api.getClusters).toHaveBeenCalledTimes(1);
+  });
+
+  it("givesTheMapTheSlimStyle", async () => {
+    render(<MapView {...baseProps} />);
+    await act(async () => { await Promise.resolve(); });
+    expect(h.props.mapStyle).toBe("slim-style");
+  });
+
   it("usesClustersBelowZoom12", async () => {
     api.getClusters.mockResolvedValue(cluster(5));
     render(<MapView {...baseProps} />);

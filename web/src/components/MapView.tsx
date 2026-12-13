@@ -1,7 +1,7 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import maplibregl, { type Map as MaplibreMap } from "maplibre-gl";
+import maplibregl, { type Map as MaplibreMap, type StyleSpecification } from "maplibre-gl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Map, { Layer, Source, type MapLayerMouseEvent, type MapRef, type ViewStateChangeEvent } from "react-map-gl/maplibre";
 import {
@@ -14,8 +14,9 @@ import {
   type OutletProps,
 } from "@/lib/api";
 import { categoryColor } from "@/lib/categories";
-import { CLUSTER_MAX_ZOOM, MALAYSIA_BOUNDS, MAP_STYLE_URL } from "@/lib/config";
+import { CLUSTER_MAX_ZOOM, MALAYSIA_BOUNDS } from "@/lib/config";
 import type { Filters, View } from "@/lib/filters";
+import { loadStyle } from "@/lib/mapStyle";
 import { Attribution } from "./Attribution";
 
 export type SelectedOutlet = OutletProps & { category: string };
@@ -78,7 +79,9 @@ export function MapView({
   const requestId = useRef(0);
   const abort = useRef<AbortController | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const started = useRef(false);
 
+  const [mapStyle, setMapStyle] = useState<StyleSpecification | string | undefined>(undefined);
   const [clusters, setClusters] = useState<ClusterCollection | null>(null);
   const [outlets, setOutlets] = useState<OutletCollection | null>(null);
   const [pending, setPending] = useState(false);
@@ -122,6 +125,26 @@ export function MapView({
       mapInstance.current = map;
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => void run(map), DEBOUNCE_MS);
+    },
+    [run],
+  );
+
+  // The slimmed basemap style is fetched (once) before MapLibre has even loaded; the map is created meanwhile.
+  useEffect(() => {
+    let live = true;
+    void loadStyle().then((s) => live && setMapStyle(s));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  // First data request: as soon as the style is in, without waiting for the map's tiles and glyphs ("load").
+  const start = useCallback(
+    (map: MaplibreMap) => {
+      mapInstance.current = map;
+      if (started.current) return;
+      started.current = true;
+      void run(map);
     },
     [run],
   );
@@ -212,11 +235,13 @@ export function MapView({
       <Map
         ref={mapRef}
         mapLib={maplibregl}
-        mapStyle={MAP_STYLE_URL}
+        mapStyle={mapStyle}
+        styleDiffing={false}
         initialViewState={initialView ? { latitude: initialView.lat, longitude: initialView.lng, zoom: initialView.z } : { bounds: MALAYSIA_BOUNDS }}
         attributionControl={false}
         interactiveLayerIds={["clusters", "outlets"]}
-        onLoad={(e) => schedule(e.target as unknown as MaplibreMap)}
+        onStyleData={(e) => start(e.target as unknown as MaplibreMap)}
+        onLoad={(e) => start(e.target as unknown as MaplibreMap)}
         onMoveEnd={handleMoveEnd}
         onClick={handleClick}
         cursor="grab"
