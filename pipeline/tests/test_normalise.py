@@ -1,6 +1,6 @@
 from conftest import make_brand
 
-from franchise_pipeline.geocode import Geocoder, Located, MemoryCache, address_key
+from franchise_pipeline.geocode import Geocoder, Located, MemoryCache, address_key, place_hint
 from franchise_pipeline.models import RawOutlet
 from franchise_pipeline.normalise import clean_address, clean_name, normalise
 
@@ -116,10 +116,26 @@ def test_geocoder_falls_back_to_the_postcode_and_flags_it_approximate():
     assert "Jalan Bandar Senawang 15, 70450 Senawang, Negeri Sembilan, Malaysia" in seen  # cleaned
 
 
-def test_geocoder_without_a_postcode_never_goes_coarser_than_street_level():
+def test_geocoder_without_a_postcode_never_goes_coarser_than_the_street():
     g, seen = make_geocoder({})
     assert g.geocode("Lot 9, Jalan Dua, Kuala Lumpur") is None
     assert seen and all("Jalan Dua" in q for q in seen)
+
+
+def test_a_shop_in_a_mall_falls_back_to_the_mall_flagged_approximate():
+    address = (
+        "Lot G-12, Ground Floor, Plaza Abdul Razak, Jalan Laksamana, Taman Maju, Bandar Baru, Johor"
+    )
+    g, seen = make_geocoder(
+        {"Plaza Abdul Razak, Taman Maju, Bandar Baru, Johor, Malaysia": (1.5, 103.7)}
+    )
+    assert g.geocode(address) == Located(1.5, 103.7, True)
+
+
+def test_a_street_address_falls_back_to_the_street_without_the_number():
+    address = "Ground Floor, 3, Jalan Anggerik, Pusat Komersial, Taman Kulai Utama, Kulai"
+    g, seen = make_geocoder({"Jalan Anggerik, Taman Kulai Utama, Kulai, Malaysia": (1.66, 103.6)})
+    assert g.geocode(address) == Located(1.66, 103.6, True)
 
 
 def test_a_postcode_is_never_mistaken_for_a_unit_fragment():
@@ -133,3 +149,64 @@ def test_normalise_counts_and_flags_approximate_rows():
     res = normalise([raw("a", address="Lot 3, Aras 2, Menara X, 50000 Kuala Lumpur")], g)
     assert res.rows[0].approximate and res.rows[0].geocoded
     assert (res.geocoded, res.approximate) == (1, 1)
+
+
+def test_a_lot_number_is_not_used_as_the_postcode():
+    g, seen = make_geocoder({"48200 Serendah, Selangor, Malaysia": (3.4, 101.6)})
+    assert g.geocode(
+        "Petronas, Lot 10496, Bandar Bukit Beruntung, 48200 Serendah, Selangor"
+    ) == Located(3.4, 101.6, True)
+    assert seen[-1] == "48200 Serendah, Selangor, Malaysia"
+    g, seen = make_geocoder({})
+    g.geocode(
+        "LG 05, Paragon Market Place, PTB 20126, Jalan Tampoi"
+    )  # a lot number and no postcode
+    assert not any(q.startswith("20126") for q in seen)
+
+
+def test_repeated_address_parts_are_queried_once():
+    g, seen = make_geocoder({})
+    g.geocode(
+        "Lot 5, Jalan Sultan, 26600 Pekan, Pahang, Lot 5, Jalan Sultan, 26600 Pekan, Pahang, Daruk Makmur"
+    )
+    assert all(q.lower().count("jalan sultan") <= 1 for q in seen)
+
+
+def test_a_brunei_address_is_outside_malaysia_and_never_looked_up():
+    g, seen = make_geocoder({})
+    res = normalise(
+        [raw("a", address="Unit G18, Plaza Abdul Razak, Bandar Seri Begawan, Brunei Darussalam")], g
+    )
+    assert (res.outside_malaysia, res.geocode_failed, len(res.rows)) == (1, 0, 0)
+    assert seen == []
+
+
+def test_a_mall_is_found_by_its_name_alone_but_a_chain_branch_is_not():
+    g, seen = make_geocoder({"Kluang Mall, Malaysia": (2.03, 103.3)})
+    assert g.geocode("Ground Floor, Kluang Mall, Jalan Rambutan, Taman X, Kluang") == Located(
+        2.03, 103.3, True
+    )
+    g, seen = make_geocoder({})
+    g.geocode("Ground Floor, Petronas Sungai Buaya, Jalan Rambutan, Taman X, Kluang")
+    assert "Petronas Sungai Buaya, Malaysia" not in seen
+
+
+def test_place_hint_is_the_place_part_of_the_outlet_name():
+    assert place_hint("Marrybrown Pekan Kapar DT", "marrybrown") == "Pekan Kapar"
+    assert place_hint("Secret Recipe Kluang Mall", "secret-recipe") == "Kluang Mall"
+    assert place_hint("Marrybrown DT", "marrybrown") is None
+
+
+def test_the_outlet_name_places_a_bare_street_as_a_last_resort():
+    g, seen = make_geocoder({"Jalan Besar, Pekan Kapar, Malaysia": (2.9, 103.1)})
+    assert g.geocode("No.531, Jalan Besar", "Pekan Kapar") == Located(2.9, 103.1, True)
+    g, seen = make_geocoder({})
+    g.geocode("No.531, Jalan Besar")
+    assert not any("Kapar" in q for q in seen)
+
+
+def test_a_chain_name_hint_is_never_searched_alone():
+    g, seen = make_geocoder({})
+    g.geocode("No.9, Jalan Besar", "Petronas Seksyen 15")
+    assert "Petronas Seksyen 15, Malaysia" not in seen
+    assert "Jalan Besar, Petronas Seksyen 15, Malaysia" in seen

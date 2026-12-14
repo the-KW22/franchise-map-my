@@ -19,3 +19,11 @@ The first real run (2026-12-13) kept 4,823 outlets but dropped 834 whose address
 - Several approximate outlets can sit on the same spot on the map. The card tells the reader why.
 - Area counts include approximate outlets; a postcode pin can fall in the wrong district near a boundary. That is accepted for a count by state and district.
 - Closing logic is unchanged: an outlet that moves from a street-level pin to a postcode pin keeps its id, since ids come from the source, not the location.
+
+## Follow-up (2026-12-14, #71)
+The rerun recovered 587 outlets but 243 addresses still failed. Of those, 157 have no postcode (no fallback is possible) and 86 have a 5-digit number that did not work. Three fixes, rules version now `nominatim-3`:
+- A 5-digit number right after lot, pt, ptb, no or unit is a lot number, not the postcode.
+- Repeated comma parts (an address pasted twice) are removed before queries are built.
+- An address naming Brunei counts as outside Malaysia and is never looked up.
+- The approximate fallback now has three steps, most precise first, rules version `nominatim-4`: the named building (a part with plaza, mall, wisma, hypermarket, a petrol brand and so on) with the parts after it; the street name with the last two parts; then the postcode and town. The pin is flagged `approximate` whichever step found it (stored as `precision = 'postcode'`; the column name predates the building and street steps). The card says "the nearby building, street or postcode area".
+- A town-only fallback is still not done: it would be coarser than a postcode and needs its own decision.

@@ -22,7 +22,7 @@ All geometry is SRS 4326 (WGS 84). For distances in metres, cast to `geography` 
 - **`staging_outlets`** holds one run's rows. The merge assigns `state_id`/`district_id`, deletes duplicates within 30 m, then upserts into `outlets`.
 - **`outlets`**: an outlet missing from a successful run gets `missed_runs + 1`; at 2 it becomes `closed`. Seen again, it is `open` with `missed_runs = 0`. Skipped or failed brands are not touched. Nothing is deleted, so queries for area statistics must filter `status = 'open'`.
 - After all brands of a run are merged the pipeline refreshes `area_brand_counts`, so area figures change once per run.
-- **`geocode_cache`** keeps both hits and misses by normalised address. `outlets.location_approximate` (V7) is true for pins at the middle of the postcode area; the merge does not de-duplicate those.
+- **`geocode_cache`** keeps both hits and misses by normalised address. `outlets.location_approximate` (V7) is true for pins at a nearby building, street or postcode area instead of the outlet itself; the merge does not de-duplicate those.
 
 ## How the API reads these tables
 The API only reads ([ADR-0006](adr/0006-api-v1-design-choices.md)). It serves rows with `outlets.status = 'open'` and never writes.
