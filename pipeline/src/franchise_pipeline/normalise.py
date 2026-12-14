@@ -5,12 +5,15 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from .geocode import Geocoder
+from .geocode import Geocoder, place_hint
 from .models import CleanOutlet, RawOutlet
 
 # Peninsular + East Malaysia, with a margin. Anything outside is a bad coordinate, not an outlet.
 LAT_RANGE = (0.8, 7.6)
 LNG_RANGE = (98.9, 119.6)
+
+
+_NOT_MALAYSIA = re.compile(r"\bbrunei\b", re.I)
 
 
 def in_malaysia(lat: float, lng: float) -> bool:
@@ -76,8 +79,12 @@ def normalise(
             if not in_malaysia(lat, lng):
                 result.outside_malaysia += 1
                 continue
+        elif address and _NOT_MALAYSIA.search(address):
+            result.outside_malaysia += 1  # a Brunei address: never looked up
+            continue
         else:
-            point = geocoder.geocode(address) if geocoder and address else None
+            hint = place_hint(raw.name, raw.brand_id)
+            point = geocoder.geocode(address, hint) if geocoder and address else None
             if point is None or not in_malaysia(point.lat, point.lng):
                 result.geocode_failed += 1
                 continue

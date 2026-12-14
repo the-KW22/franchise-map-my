@@ -11,7 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Outlets as GeoJSON. Only open outlets are served. {@code approximate} is present (true) only when the pin is the
- * middle of the outlet's postcode area rather than its own address.
+ * building, street or postcode area near the outlet rather than its own address.
  */
 @RestController
 class OutletController {
