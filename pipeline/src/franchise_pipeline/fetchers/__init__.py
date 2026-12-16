@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import html
 import importlib
 import re
 from collections.abc import Callable
@@ -31,6 +32,15 @@ def clean(value: object) -> str | None:
         return None
     text = re.sub(r"\s+", " ", str(value)).strip()
     return text or None
+
+
+def text(fragment: str) -> str | None:
+    """The visible text of an HTML fragment."""
+    return clean(html.unescape(re.sub(r"<[^>]+>", " ", fragment)))
+
+
+# A Malaysian phone number left at the end of an address.
+TRAILING_PHONE = re.compile(r"[\s,]*\b0\d{1,2}[\s-]*\d{3}[\d\s,/-]*$")
 
 
 def slugify(value: str) -> str:

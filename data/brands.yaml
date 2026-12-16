@@ -470,3 +470,136 @@ brands:
     sources:
       - https://www.mbe.com.my/advance_search?state=
       - http://www.mbe.com.my/franchise_signup
+
+  - id: celmonze
+    name: Celmonze
+    category: Health & beauty
+    description: "Malaysian skincare salon chain offering facial treatments and its own products."
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://celmonze.com/
+    franchise_url: https://celmonzesignatureaesthetic.com/be-a-salon-owner/
+    outlet_source: locator:celmonze
+    sources:
+      - https://celmonzesignatureaesthetic.com/outlet/
+      - https://celmonzesignatureaesthetic.com/be-a-salon-owner/
+
+  - id: daily-fresh
+    name: Daily Fresh
+    category: Bakery & dessert
+    description: "Malaysian snack kiosk chain selling cup corn, drinks and light snacks."
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: unknown
+    website: https://dailyfresh.com.my/
+    outlet_source: locator:daily_fresh
+    sources:
+      - https://dailyfresh.com.my/
+
+  - id: nelson-s
+    name: Nelson's
+    category: Bakery & dessert
+    description: "Malaysian snack kiosk chain best known for sweet corn in a cup."
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://nelsons.com.my/
+    outlet_source: locator:nelsons
+    sources:
+      - https://nelsons.com.my/index.php/contact-us/
+
+  - id: ayam-penyet-ap
+    name: Ayam Penyet AP
+    category: Restaurant & cafe
+    description: "Indonesian-style smashed fried chicken restaurant chain."
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: http://www.ayampenyet-ap.com/
+    franchise_url: http://www.ayampenyet-ap.com/franchise/
+    outlet_source: locator:ayam_penyet_ap
+    sources:
+      - http://www.ayampenyet-ap.com/
+      - http://www.ayampenyet-ap.com/franchise/
+
+  - id: kyros-kebab
+    name: Kyros Kebab
+    category: Fast food
+    description: "Malaysian kebab quick-service chain."
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://kyroskebab.com.my/
+    franchise_url: https://kyroskebab.com.my/
+    outlet_source: locator:kyros_kebab
+    sources:
+      - https://kyroskebab.com.my/
+
+  - id: us-pizza
+    name: US Pizza
+    category: Restaurant & cafe
+    description: "Malaysian pizza chain with dine-in and delivery outlets."
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://uspizza.my/
+    franchise_url: https://uspizza.my/franchising/
+    outlet_source: locator:us_pizza
+    sources:
+      - https://uspizza.my/store-location/
+      - https://uspizza.my/franchising/
+
+  - id: natural-health-farm
+    name: Natural Health Farm
+    category: Health & beauty
+    description: "Malaysian health supplement and organic food retailer."
+    origin: local
+    franchise_model: mixed
+    accepting_franchisees: unknown
+    website: https://nhf.com.my/
+    outlet_source: locator:natural_health_farm
+    sources:
+      - https://nhf.com.my/eng/locate-us/
+
+  - id: manhattan-fish-market
+    name: The Manhattan Fish Market
+    category: Restaurant & cafe
+    description: "Malaysian-founded seafood restaurant chain."
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://www.manhattanfishmarket.com/malaysia/
+    franchise_url: https://www.manhattanfishmarket.com/malaysia/franchise-requirements/
+    outlet_source: locator:manhattan_fish_market
+    sources:
+      - https://www.manhattanfishmarket.com/malaysia/locate-us/
+      - https://www.manhattanfishmarket.com/malaysia/franchise-requirements/
+
+  - id: daves-deli
+    name: Dave's Deli
+    category: Restaurant & cafe
+    description: "Malaysian western food chain."
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://www.davesdeli.com.my/
+    franchise_url: https://www.davesdeli.com.my/franchise
+    outlet_source: locator:daves_deli
+    sources:
+      - https://www.davesdeli.com.my/location
+      - https://www.davesdeli.com.my/franchise
+
+  - id: laundrybar
+    name: LaundryBar
+    category: Laundry
+    description: "Malaysian self-service coin laundry chain."
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://laundrybar.com.my/
+    franchise_url: https://laundrybar.com.my/laundrybar-franchise-opportunity/
+    outlet_source: locator:laundrybar
+    sources:
+      - https://laundrybar.com.my/wp-json/wp/v2/location
+      - https://laundrybar.com.my/laundrybar-franchise-opportunity/

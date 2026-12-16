@@ -20,6 +20,7 @@ candidates:
   - id: daboba
     name: "DABOBA"
     category: Beverage
+    website: https://www.daboba.my/
   - id: gloria-jean-s-coffees
     name: "Gloria Jean's Coffees"
     category: Beverage
@@ -43,15 +44,18 @@ candidates:
   - id: ayam-penyet-ap
     name: "Ayam Penyet AP"
     category: Quick service
+    website: http://www.ayampenyet-ap.com/
   - id: kyros-kebab
     name: "Kyros Kebab"
     category: Quick service
+    website: https://kyroskebab.com.my/
   - id: hot-roll
     name: "Hot & Roll"
     category: Quick service
   - id: myeongdong-topokki
     name: "MyeongDong Topokki"
     category: Quick service
+    website: https://myeongdongtopokki.com/
   - id: sugarbun
     name: "Sugarbun"
     category: Quick service
@@ -66,9 +70,11 @@ candidates:
   - id: daily-fresh
     name: "Daily Fresh"
     category: Bakery and dessert
+    website: https://dailyfresh.com.my/
   - id: nelson-s
     name: "Nelson's"
     category: Bakery and dessert
+    website: https://nelsons.com.my/
   - id: coolblog
     name: "COOLBLOG"
     category: Bakery and dessert
@@ -104,6 +110,7 @@ candidates:
   - id: celmonze
     name: "Celmonze"
     category: Health and beauty
+    website: https://celmonze.com/
   - id: eye-level
     name: "Eye Level"
     category: Education
