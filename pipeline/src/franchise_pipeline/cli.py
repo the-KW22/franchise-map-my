@@ -1,4 +1,4 @@
-"""pipeline fetch | normalise | load | merge | run | report"""
+"""pipeline fetch | normalise | load | merge | run | report | triage"""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import typer
 
-from . import deploy_hook, load, merge, report, runner
+from . import deploy_hook, load, merge, report, runner, triage
 from .brands import load_brands, select_brands
 from .config import load_settings
 from .db import connect
@@ -24,6 +24,8 @@ app = typer.Typer(
 BrandsOpt = typer.Option(None, "--brands", "-b", help="Comma-separated brand ids (default: all).")
 SummaryOpt = typer.Option(None, "--summary-file", help="Also write the report here.")
 RunOpt = typer.Option(..., "--run-id", "-r", help="The run folder under data/raw/.")
+CandidatesArg = typer.Argument(..., help="YAML file with a `candidates:` list.")
+TriageOutOpt = typer.Option(None, "--out", "-o", help="CSV to write (default: data/triage.csv).")
 
 
 def _brands(arg: str | None):
@@ -173,6 +175,34 @@ def report_cmd(run: int = typer.Argument(None, help="Run id (default: the latest
         typer.echo("no runs yet")
         raise typer.Exit(1)
     typer.echo(report.render(row[0], row[1], row[4], row[2], row[3]))
+
+
+@app.command("triage")
+def triage_cmd(
+    candidates: Path = CandidatesArg,
+    out: Path = TriageOutOpt,
+):
+    """Look up links, Wikidata, OSM and All the Places for candidate brands and write a review CSV."""
+    settings = load_settings()
+    try:
+        cands = triage.load_candidates(candidates)
+    except (OSError, ValueError) as e:
+        raise typer.BadParameter(str(e)) from e
+    out = out or settings.raw_dir.parent / "triage.csv"
+    client = PoliteClient("triage", None)
+    ctx = FetchContext(client=client, manual_dir=settings.manual_dir)
+    try:
+        spiders = triage.atp_spider_names(ctx)
+    except Exception as e:  # noqa: BLE001
+        typer.echo(f"All the Places index not read ({type(e).__name__}: {e})", err=True)
+        spiders = None
+    rows = []
+    for c in cands:
+        rows.append(triage.triage_candidate(c, client, spiders))
+        typer.echo(f"{c.id}: {rows[-1]['notes'] or 'ok'}")
+    client.close()
+    triage.write_csv(rows, out)
+    typer.echo(f"wrote {len(rows)} rows to {out}")
 
 
 if __name__ == "__main__":
