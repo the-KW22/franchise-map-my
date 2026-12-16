@@ -118,14 +118,26 @@ class PoliteClient:
         return self.request("POST", url, **kwargs)
 
     def get_range(self, url: str, start: int, end: int) -> bytes:
-        """Fetch bytes start..end (inclusive) without saving the body to the raw file."""
+        """Fetch bytes start..end (inclusive) without saving the body to the raw file.
+
+        A server that answers 200 instead of 206 is sending the whole file, so the body is never
+        read. That answer is retried like a 5xx (same pace, same backoff) and then fails with the
+        range and status named. Nothing is done to get around it."""
         host = urlsplit(url).netloc
-        self._wait_turn(host)
-        resp = self._client.get(url, headers={"Range": f"bytes={start}-{end}"})
-        resp.raise_for_status()
-        if resp.status_code != 206:
-            raise RuntimeError(f"{url} ignored the Range header (status {resp.status_code})")
-        return resp.content
+        wanted = f"bytes={start}-{end}"
+        for attempt in range(self.retries + 1):
+            self._wait_turn(host)
+            with self._client.stream("GET", url, headers={"Range": wanted}) as resp:
+                if resp.status_code == 206:
+                    return resp.read()
+                if resp.status_code in RETRY_STATUS | {200} and attempt < self.retries:
+                    self._sleep(self._retry_delay(resp, attempt))
+                    continue
+                resp.raise_for_status()
+                raise RuntimeError(
+                    f"{url} ignored the Range header ({wanted}, status {resp.status_code})"
+                )
+        raise AssertionError("unreachable")
 
     def close(self) -> None:
         self._client.close()

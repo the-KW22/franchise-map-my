@@ -71,3 +71,30 @@ def test_saves_raw_responses(tmp_path):
     assert path == tmp_path / "r1" / "tealive.json"
     saved = json.loads(path.read_text())
     assert saved[0]["url"] == "https://a.example/1" and '"a"' in saved[0]["body"]
+
+
+@respx.mock
+def test_get_range_retries_a_200_then_returns_the_slice(tmp_path):
+    route = respx.get("https://a.example/z.zip").mock(
+        side_effect=[
+            httpx.Response(200, content=b"whole file"),
+            httpx.Response(206, content=b"abc"),
+        ]
+    )
+    c, sleeps = make(tmp_path)
+    assert c.get_range("https://a.example/z.zip", 0, 2) == b"abc"
+    assert route.call_count == 2
+    assert route.calls[0].request.headers["range"] == "bytes=0-2"
+    assert sleeps  # waited before the retry
+
+
+@respx.mock
+def test_get_range_names_the_range_when_200_keeps_coming(tmp_path):
+    respx.get("https://a.example/z.zip").mock(return_value=httpx.Response(200, content=b"x"))
+    c, _ = make(tmp_path, retries=2)
+    try:
+        c.get_range("https://a.example/z.zip", 5, 9)
+    except RuntimeError as e:
+        assert "bytes=5-9" in str(e) and "status 200" in str(e)
+    else:
+        raise AssertionError("expected RuntimeError")
