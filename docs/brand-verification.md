@@ -290,3 +290,49 @@ Checked 2026-12-16. Triage run: `pipeline triage data/candidates.yaml`. Every lo
 - Costs: only dobiQueen's is recorded.
 - Boost Juice operator and franchise intake; Bonia franchise intake; Domino's current intake.
 - ATP spiders for Subway, Eye Level and Domino's.
+
+---
+
+# Brand verification, batch 3 (#46)
+
+Checked 2026-12-16. The 10 brands were a mixed pick; three were then replaced (below). Triage run: `pipeline triage` on the 10 original picks. Counts are what each fetch returned on 2026-12-16, not independent totals.
+
+## Summary
+
+| Brand | Model | Source | Outlets fetched | Coverage |
+|---|---|---|---|---|
+| Gloria Jean's Coffees | unit_franchise | `osm:Q2666365` | 13 | partial (44 reported in 2023) |
+| PappaRich | mixed | `osm:Q95721282` | 18 | partial |
+| Baskin-Robbins | mixed | `osm:Q584601` | 67 | probably partial |
+| Coolblog | mixed | `locator:coolblog` | 188 | full list |
+| I Love Yoo! | unit_franchise | `locator:i_love_yoo` | 68 | full list (Malaysia) |
+| Vincci | company_owned | `locator:vincci` | 27 | Vincci-named stores only |
+| Ms. Read | mixed | `locator:ms_read` | 12 | full list, no street addresses |
+| AsterSpring | mixed | `locator:asterspring` | 32 | full list |
+| Cambridge English For Life | unit_franchise | `locator:cambridge_english` | 66 | full list |
+| Mail Boxes Etc | unit_franchise | `locator:mail_boxes_etc` | 134 | full list |
+
+## Replaced picks
+
+- **Kenny Rogers Roasters** → I Love Yoo!. `krr.com.my` answers with a Cloudflare challenge (not bypassed); OSM has only 6 outlets.
+- **Smart Reader** → Cambridge English For Life. The centre list loads from `/wp-admin/admin-ajax.php`, and https://smartreader.edu.my/robots.txt disallows `/wp-admin/`. The endpoint was requested once before the rule was read; the copy was deleted and nothing uses it. No OSM data.
+- **Yamaha Music School** → Ms. Read. The school finder is Yamaha's dealer locator with a 10 s crawl delay, and its request parameters were not worked out; OSM has none. Worth another look later.
+
+## Why three brands come from OSM
+
+- **Gloria Jean's:** `gloriajeanscoffees.com.my` redirects to the Australian site; no Malaysian locator found. A January 2023 report says 44 outlets, run by Pernas subsidiary Wonderful Lifestyle: https://www.mfa.org.my/?p=13330
+- **PappaRich:** the Malaysian site does not resolve. New owner since 2023, who has spoken of franchising again: https://www.mfa.org.my/?p=15381
+- **Baskin-Robbins:** the site's outlet data comes from `/api/`, which https://www.baskinrobbins.com.my/robots.txt disallows.
+
+The site should mark these three as possibly incomplete (not built yet).
+
+## Franchise facts
+
+- **Coolblog:** https://www.coolblog.com.my/franchise/ quotes "Start-up Cost Start from RM130,000", "Franchise Fee RM30,000 per unit", a 5-year term and a royalty of RM1,383 per month (a flat sum, so no `royalty_pct`). Stores page embeds all outlets with coordinates.
+- **I Love Yoo!:** https://www.iloveyoo.com.my/franchise quotes a franchise fee of RM50,000 for the first 5-year term (RM25,000 for the second), royalty 4% plus 1% A&P. Outlets are listed on regional pages; closed ones are left in HTML comments and skipped.
+- **Ms. Read:** https://msreadshop.com/pages/franchise-opportunity invites franchisees. Addresses are unit and mall name only, so geocoding depends on the name fallback. Two of the 12 are department store counters.
+- **Cambridge English For Life:** https://cambridgeforlife.org/franchise ; centres at https://cambridgeforlife.org/centres with coordinates.
+- **Mail Boxes Etc:** franchise sign-up at http://www.mbe.com.my/franchise_signup ; paginated search at https://www.mbe.com.my/advance_search?state= (no coordinates).
+- **AsterSpring:** https://asterspring.com/pages/store-locator , coordinates included, Malaysia entries only. No franchise page found.
+- **Vincci:** https://corporate.padini.com/about-us/our-stores/ ; only Vincci and Vincci Accessories cards in Malaysian states. Vincci is also sold inside Padini Concept Stores, which are not counted. No franchise page found; `company_owned` is **inferred**, not confirmed.
+- **AsterSpring, Baskin-Robbins, PappaRich, Gloria Jean's models** are inferred and `accepting_franchisees: unknown`.

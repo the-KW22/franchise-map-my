@@ -23,6 +23,7 @@ candidates:
   - id: gloria-jean-s-coffees
     name: "Gloria Jean's Coffees"
     category: Beverage
+    website: https://www.gloriajeans.com.au/store-finder
   - id: oldtown-white-coffee
     name: "OldTown White Coffee"
     category: Quick service
@@ -30,6 +31,7 @@ candidates:
   - id: kenny-rogers-roasters
     name: "Kenny Rogers Roasters"
     category: Quick service
+    website: https://krr.com.my/
   - id: subway
     name: "Subway"
     category: Quick service
@@ -37,6 +39,7 @@ candidates:
   - id: papparich
     name: "PappaRich"
     category: Quick service
+    website: https://www.papparich.net.my/
   - id: ayam-penyet-ap
     name: "Ayam Penyet AP"
     category: Quick service
@@ -69,9 +72,11 @@ candidates:
   - id: coolblog
     name: "COOLBLOG"
     category: Bakery and dessert
+    website: https://www.coolblog.com.my/
   - id: baskin-robbins
     name: "Baskin Robbins"
     category: Bakery and dessert
+    website: https://www.baskinrobbins.com.my/
   - id: bonia
     name: "Bonia"
     category: Retail
@@ -79,6 +84,7 @@ candidates:
   - id: vincci
     name: "Vincci"
     category: Retail
+    website: https://www.padini.com/
   - id: ms-read
     name: "Ms. Read"
     category: Retail
@@ -94,6 +100,7 @@ candidates:
   - id: asterspring
     name: "AsterSpring"
     category: Health and beauty
+    website: https://asterspring.com/
   - id: celmonze
     name: "Celmonze"
     category: Health and beauty
@@ -104,6 +111,7 @@ candidates:
   - id: yamaha-music-school
     name: "Yamaha Music School"
     category: Education
+    website: https://my.yamaha.com/en/education/
   - id: bright-kids
     name: "Bright Kids"
     category: Education
@@ -113,6 +121,7 @@ candidates:
   - id: smart-reader
     name: "Smart Reader"
     category: Education
+    website: https://smartreader.edu.my/
   - id: pingu-s-english
     name: "Pingu's English"
     category: Education
@@ -130,6 +139,7 @@ candidates:
   - id: mail-boxes-etc
     name: "Mail Boxes Etc"
     category: Services
+    website: https://www.mbe.com.my/
   - id: metro-driving-academy
     name: "Metro Driving Academy"
     category: Services
