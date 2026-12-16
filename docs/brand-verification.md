@@ -185,3 +185,108 @@ Run by the pipeline's own fetchers on 2026-12-11, without a database. Raw notes:
 - Cleanpro locator count (batch endpoint not called).
 - Secret Recipe, FamilyMart: no official franchise page found; models are inferred from MATRADE and press.
 - Costs are only recorded for Marrybrown and Focus Point (official franchise pages) and, flagged as a support article, Tealive.
+
+---
+
+# Brand verification, batch 2 (#45)
+
+Checked 2026-12-16. Triage run: `pipeline triage data/candidates.yaml`. Every locator below was fetched live at one request per second per host and parsed by a fetcher in `pipeline/src/franchise_pipeline/fetchers/`. Counts are what the fetcher returned on 2026-12-16, not independent totals.
+
+## Summary
+
+| # | Brand | Model | Source | Outlets fetched | Risk |
+|---|---|---|---|---|---|
+| 1 | OldTown White Coffee | unit_franchise | `locator:oldtown` | 93 | low |
+| 2 | Boost Juice | mixed (master franchise) | `locator:boost_juice` | 170 | medium |
+| 3 | SugarBun | mixed | `locator:sugarbun` | 90 | low |
+| 4 | Subway | master_franchise_only | `locator:subway` | 419 | low |
+| 5 | Big Apple Donuts & Coffee | mixed | `locator:big_apple` | 103 | low |
+| 6 | Bonia | mixed | `locator:bonia` | 30 | medium |
+| 7 | dobiQueen | unit_franchise | `locator:dobiqueen` | 99 | medium |
+| 8 | Curves | unit_franchise | `locator:curves` | 8 | low |
+| 9 | Eye Level | unit_franchise | `locator:eye_level` | 98 | low |
+| 10 | Domino's Pizza (replaces Chatime) | master_franchise_only | `osm:Q839466` | 192 | medium |
+
+## Findings that change the plan
+
+- **Chatime dropped.** `chatime.com.my` does not resolve (DNS failure), OSM has 13 outlets, and press reports Loob rebranded its Malaysian Chatime outlets to Tealive in 2017. Replaced by Domino's.
+- **Boost Juice lists delivery-only entries.** 131 of the 170 open entries have a DELIVERY-only type. They stay in for now and need a decision before launch (a delivery kitchen is not a place to visit).
+- **Subway Peninsular Malaysia is a master franchise** held by Pegacorn Sdn Bhd since May 2022, so a would-be franchisee does not buy from the brand directly: https://newsroom.subway.com/2022-05-10-Subway-Announces-Master-Franchise-Agreement-in-Peninsular-Malaysia-to-Drive-Local-and-International-Growth . Whether sub-franchising is open is not published. `accepting_franchisees: unknown`.
+- **Bonia's locator and Eye Level's centre list contain personal data** (manager names, phones, emails). The fetchers never read those fields and the tests check it. Raw captures stay in the git-ignored `data/raw/`.
+- **Big Apple's robots.txt sets `Crawl-delay: 10`.** The fetcher makes one request per run.
+- **dobiQueen needs about 100 requests per run** (an index plus one page per outlet), about 2 minutes at the polite rate.
+- **No coordinates** from OldTown, SugarBun, Big Apple and Boost Juice's 1 listing without `latLong`; the geocoder fills them in.
+
+## 1. OldTown White Coffee
+
+- **Official site:** https://www.oldtown.com.my/ . Franchise page: https://www.oldtown.com.my/franchise-opportunity/ (enquiry form; no costs shown).
+- **Model:** `unit_franchise`, `accepting_franchisees: yes`.
+- **Locator:** https://www.oldtownmy.com/store-locator/ , cards with name and address (no coordinates). First request once returned a Sucuri 502 page; a retry returned 200. 93 outlets.
+- **ATP:** no Malaysian spider. **Wikidata / OSM:** Q7085308; 89 OSM features.
+
+## 2. Boost Juice
+
+- **Official site:** https://www.boostjuicebars.com.my/ . No franchise page found; Boost Juice uses master franchises worldwide: https://www.global-franchise.com/master-franchises/boost-juice-bars-2 . The Malaysian master franchise was bought in 2009 by Dr Soraya Ismail and Nick Tiernan (EY profile found via search, current owner not confirmed).
+- **Model:** `mixed`, `accepting_franchisees: unknown`.
+- **Locator:** https://restaurant.momos.io/boost-icb2b/locations , JSON in `__NEXT_DATA__`, 171 listed, 170 open (1 `CLOSED_TEMPORARILY`). See the delivery-only caveat above.
+- **ATP:** none. **Wikidata / OSM:** none found; 3 OSM features.
+
+## 3. SugarBun
+
+- **Official site:** https://sugarbun.com/ . Franchise page: https://sugarbun.com/franchise.html (opportunity for South East Asia and Australia; no costs shown).
+- **Model:** `mixed`, `accepting_franchisees: yes`.
+- **Locator:** static pages `find-us`, `find-us-btu`, `find-us-myy`, `find-us-sbh`, `find-us-sbw`, `find-us-wm` under https://sugarbun.com/ . Brunei and Pezzo pages skipped. 90 outlets, no coordinates.
+- **ATP:** none. **Wikidata / OSM:** no Wikidata item verified; 0 OSM features.
+
+## 4. Subway
+
+- **Official site:** https://www.subway.com.my/ . Master franchise note above.
+- **Locator:** https://www.subway.com.my/find-a-subway , Joomla FocalPoint `markerData` JSON with coordinates. 419 outlets.
+- **ATP:** no Malaysian spider checked. **Wikidata / OSM:** Q244457; 177 OSM features.
+
+## 5. Big Apple Donuts & Coffee
+
+- **Official site:** https://www.bigappledonuts.com/ . Franchise page: https://www.bigappledonuts.com/franchise/ (business plan and application steps; no costs shown).
+- **Model:** `mixed`, `accepting_franchisees: yes`.
+- **Locator:** https://www.bigappledonuts.com/stores/malaysia/ , store cards, no coordinates. 103 outlets.
+- **ATP / Wikidata / OSM:** none found.
+
+## 6. Bonia
+
+- **Official site:** https://www.bonia.com.my/ . No official franchise page found. A 2017 third-party blog quotes figures that are **not recorded**.
+- **Model:** `mixed`, `accepting_franchisees: unknown`.
+- **Locator:** Stockist feed `https://stockist.co/api/v1/map_93g8xxpq/locations/all`, 84 entries, 30 in Malaysia (the rest are other countries and are dropped). Includes department-store counters.
+- **ATP:** none. **Wikidata:** the top search hit is a plant genus, so no item is recorded.
+
+## 7. dobiQueen
+
+- **Official site:** https://www.dobiqueen.my/ . Franchise page: https://dobiqueen.my/franchise-opportunity . Quoted on the page: "investment annually with an investment as low as RM 380,000*" (the asterisk's footnote was not captured, so the figure is recorded as a minimum with its quote). Also advertises a buy-back guarantee.
+- **Model:** `unit_franchise`, `accepting_franchisees: yes`.
+- **Locator:** https://www.dobiqueen.my/stores (99 outlet links) plus one page per outlet with address and a Waze link carrying coordinates. 99 outlets.
+- **ATP / Wikidata / OSM:** none found.
+
+## 8. Curves
+
+- **Official site:** https://curves.com.my/ . Franchise page: https://curves.com.my/franchise/ (no costs shown).
+- **Model:** `unit_franchise`, `accepting_franchisees: yes`.
+- **Locator:** https://curves.com.my/locations/ , 8 clubs (7 with coordinates from the Waze link). The HQ block is skipped.
+- **ATP:** no Malaysian spider. **Wikidata:** the top search hit is a video game, so none is recorded.
+
+## 9. Eye Level
+
+- **Official site:** https://www.myeyelevel.com/Malaysia/index.do (robots.txt disallows only `/ELADMIN*/`). Franchise site: https://my.eyelevelfranchise.com/ (no costs found).
+- **Model:** `unit_franchise`, `accepting_franchisees: yes`.
+- **Locator:** https://www.myeyelevel.com/Malaysia/find-a-center.do . The page's own script posts to `/Malaysia/getCenterList.do` and gets every Malaysian centre as JSON, with coordinates. 98 centres. The response also holds a teacher's name, phone and email, which the fetcher never reads.
+- **ATP / Wikidata / OSM:** none checked.
+
+## 10. Domino's Pizza (replaces Chatime)
+
+- **Official site:** https://www.dominos.com.my/ . Press says the Malaysian master franchise is held by Dommal Food Services and was acquired by DPE in 2022; a January 2026 report says it is opening to new franchise opportunities: https://www.dailyexpress.com.my/news/273526/domino-s-pizza-opens-doors-to-new-franchise-opportunities/ . Not confirmed on an official page, so `accepting_franchisees: unknown`.
+- **Source:** OSM through Wikidata Q839466, 192 outlets (press says 270+ stores, so OSM is probably incomplete; revisit with a locator if the gap matters). **ATP:** not checked.
+
+## Not verified / left open (batch 2)
+
+- Chatime's current status beyond the 2017 rebrand reports.
+- Costs: only dobiQueen's is recorded.
+- Boost Juice operator and franchise intake; Bonia franchise intake; Domino's current intake.
+- ATP spiders for Subway, Eye Level and Domino's.

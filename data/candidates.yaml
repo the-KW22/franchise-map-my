@@ -2,15 +2,18 @@
 # website is left blank until a human adds it (triage never guesses one). wikidata_id is optional: set it once confirmed.
 # Run: uv run pipeline triage ../data/candidates.yaml
 candidates:
+  # Dropped from batch 2 (site does not resolve, outlets rebranded to Tealive); see docs/brand-verification.md.
   - id: chatime
     name: "Chatime"
     category: Beverage
+    website: https://www.chatime.com.my/
   - id: each-a-cup
     name: "Each-A-Cup"
     category: Beverage
   - id: boost-juice
     name: "Boost Juice"
     category: Beverage
+    website: https://www.boostjuicebars.com.my/
   - id: chatto
     name: "CHATTO"
     category: Beverage
@@ -23,12 +26,14 @@ candidates:
   - id: oldtown-white-coffee
     name: "OldTown White Coffee"
     category: Quick service
+    website: https://www.oldtown.com.my/
   - id: kenny-rogers-roasters
     name: "Kenny Rogers Roasters"
     category: Quick service
   - id: subway
     name: "Subway"
     category: Quick service
+    website: https://www.subway.com/en-my
   - id: papparich
     name: "PappaRich"
     category: Quick service
@@ -47,12 +52,14 @@ candidates:
   - id: sugarbun
     name: "Sugarbun"
     category: Quick service
+    website: https://sugarbun.com/
   - id: i-love-yoo
     name: "I Love Yoo!"
     category: Quick service
   - id: big-apple-donuts-coffee
     name: "Big Apple Donuts & Coffee"
     category: Bakery and dessert
+    website: https://www.bigappledonuts.com/stores/malaysia/
   - id: daily-fresh
     name: "Daily Fresh"
     category: Bakery and dessert
@@ -68,6 +75,7 @@ candidates:
   - id: bonia
     name: "Bonia"
     category: Retail
+    website: https://www.bonia.com.my/
   - id: vincci
     name: "Vincci"
     category: Retail
@@ -92,6 +100,7 @@ candidates:
   - id: eye-level
     name: "Eye Level"
     category: Education
+    website: https://www.myeyelevel.com/Malaysia/index.do
   - id: yamaha-music-school
     name: "Yamaha Music School"
     category: Education
@@ -110,12 +119,14 @@ candidates:
   - id: dobiqueen
     name: "dobiQueen"
     category: Laundry
+    website: https://dobiqueen.my/
   - id: mr-clean
     name: "Mr.Clean"
     category: Laundry
   - id: curves
     name: "Curves"
     category: Fitness
+    website: https://curves.com.my/
   - id: mail-boxes-etc
     name: "Mail Boxes Etc"
     category: Services

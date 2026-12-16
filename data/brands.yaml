@@ -175,3 +175,149 @@ brands:
       country: MY
     sources:
       - https://github.com/alltheplaces/alltheplaces/blob/master/locations/spiders/anytime_fitness.py
+
+  # Batch 2 (#45). Facts and sources: docs/brand-verification.md (checked 2026-12-16).
+  - id: oldtown-white-coffee
+    name: OldTown White Coffee
+    category: Restaurant & cafe
+    description: "Malaysian kopitiam-style cafe chain known for white coffee, with outlets in malls, shop lots and highway stops."
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://www.oldtown.com.my/
+    franchise_url: https://www.oldtown.com.my/franchise-opportunity/
+    wikidata_id: Q7085308
+    outlet_source: locator:oldtown
+    sources:
+      - https://www.oldtownmy.com/store-locator/
+      - https://www.oldtown.com.my/franchise-opportunity/
+
+  - id: boost-juice
+    name: Boost Juice
+    category: Beverage
+    description: "Australian juice and smoothie bar brand, run in Malaysia through a master franchise."
+    origin: international
+    franchise_model: mixed
+    accepting_franchisees: unknown
+    website: https://www.boostjuicebars.com.my/
+    outlet_source: locator:boost_juice
+    sources:
+      - https://restaurant.momos.io/boost-icb2b/locations
+      - https://www.global-franchise.com/master-franchises/boost-juice-bars-2
+
+  - id: sugarbun
+    name: SugarBun
+    category: Fast food
+    description: "Fried chicken and rice chain from Sarawak, strongest in East Malaysia, with a growing set of small Express outlets."
+    origin: local
+    franchise_model: mixed
+    accepting_franchisees: "yes"
+    website: https://sugarbun.com/
+    franchise_url: https://sugarbun.com/franchise.html
+    outlet_source: locator:sugarbun
+    sources:
+      - https://sugarbun.com/find-us.html
+      - https://sugarbun.com/franchise.html
+
+  - id: subway
+    name: Subway
+    category: Fast food
+    description: "American sandwich chain. Peninsular Malaysia is run by a master franchisee, so individual outlets are not sold directly by the brand."
+    origin: international
+    franchise_model: master_franchise_only
+    accepting_franchisees: unknown
+    franchisor_company: Pegacorn Sdn Bhd
+    website: https://www.subway.com.my/
+    wikidata_id: Q244457
+    outlet_source: locator:subway
+    sources:
+      - https://www.subway.com.my/find-a-subway
+      - https://newsroom.subway.com/2022-05-10-Subway-Announces-Master-Franchise-Agreement-in-Peninsular-Malaysia-to-Drive-Local-and-International-Growth
+
+  - id: big-apple-donuts-coffee
+    name: Big Apple Donuts & Coffee
+    category: Bakery & dessert
+    description: "Malaysian donut and coffee chain with company-run and franchised stores, mostly in malls and shop lots."
+    origin: local
+    franchise_model: mixed
+    accepting_franchisees: "yes"
+    website: https://www.bigappledonuts.com/
+    franchise_url: https://www.bigappledonuts.com/franchise/
+    outlet_source: locator:big_apple
+    sources:
+      - https://www.bigappledonuts.com/stores/malaysia/
+      - https://www.bigappledonuts.com/franchise/
+
+  - id: bonia
+    name: Bonia
+    category: Retail
+    description: "Malaysian fashion and leather goods brand selling through its own boutiques and department-store counters."
+    origin: local
+    franchise_model: mixed
+    accepting_franchisees: unknown
+    website: https://www.bonia.com.my/
+    outlet_source: locator:bonia
+    sources:
+      - https://www.bonia.com.my/pages/store-locator
+
+  - id: dobiqueen
+    name: dobiQueen
+    category: Laundry
+    description: "Malaysian laundry brand with 24-hour self-service outlets and a pickup and delivery service."
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://www.dobiqueen.my/
+    franchise_url: https://dobiqueen.my/franchise-opportunity
+    initial_capital_min: 380000
+    cost_source_url: https://dobiqueen.my/franchise-opportunity
+    cost_as_of: 2026-12-16
+    cost_source_type: official
+    cost_quoted_text: "investment annually with an investment as low as RM 380,000*"
+    outlet_source: locator:dobiqueen
+    sources:
+      - https://www.dobiqueen.my/stores
+      - https://dobiqueen.my/franchise-opportunity
+
+  - id: curves
+    name: Curves
+    category: Fitness
+    description: "Women-only gym brand from the United States, run in Malaysia as small neighbourhood clubs."
+    origin: international
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://curves.com.my/
+    franchise_url: https://curves.com.my/franchise/
+    outlet_source: locator:curves
+    sources:
+      - https://curves.com.my/locations/
+      - https://curves.com.my/franchise/
+
+  - id: eye-level
+    name: Eye Level
+    category: Education
+    description: "Korean maths and English tutoring brand for children, delivered through franchised learning centres."
+    origin: international
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://www.myeyelevel.com/Malaysia/index.do
+    franchise_url: https://my.eyelevelfranchise.com/
+    outlet_source: locator:eye_level
+    sources:
+      - https://www.myeyelevel.com/Malaysia/find-a-center.do
+      - https://my.eyelevelfranchise.com/
+
+  # Replaces Chatime: its Malaysian outlets were mostly rebranded to Tealive in 2017 and its site does not resolve.
+  - id: dominos
+    name: Domino's Pizza
+    category: Fast food
+    description: "American pizza chain with delivery and takeaway stores across Malaysia, run by a master franchisee."
+    origin: international
+    franchise_model: master_franchise_only
+    accepting_franchisees: unknown
+    website: https://www.dominos.com.my/
+    wikidata_id: Q839466
+    outlet_source: osm:Q839466
+    sources:
+      - https://www.openstreetmap.org/
+      - https://www.thestar.com.my/business/business-news/2022/08/25/dominos-msia-to-join-dominos-international-network
