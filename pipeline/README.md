@@ -32,6 +32,7 @@ uv run pipeline merge --run <db-run-id>               # PostGIS merge + report
 uv run pipeline run -b tealive --trigger manual       # all of the above for the chosen brands (default: all)
 uv run pipeline run --deploy --summary-file out.txt   # also write the report to a file, and rebuild the site if every brand succeeded
 uv run pipeline report [run-id]                       # print a saved report
+uv run pipeline triage ../data/candidates.yaml        # franchise/locator links, Wikidata, OSM count, ATP spiders -> data/triage.csv (git-ignored)
 ```
 `run` exits 1 if any brand failed or was skipped by the safety rule (0 rows, or under 70% of the last good run), so the scheduled job turns red. With `--deploy` it then calls `VERCEL_DEPLOY_HOOK_URL`, but only when **every** brand succeeded (a partial run leaves the site as it was). The hook URL is a secret and is never printed.
 

@@ -1,0 +1,157 @@
+# Candidates for `pipeline triage`: the shortlist minus batch 1, plus benchmark brands (docs/brand-candidates.md).
+# website is left blank until a human adds it (triage never guesses one). wikidata_id is optional: set it once confirmed.
+# Run: uv run pipeline triage ../data/candidates.yaml
+candidates:
+  - id: chatime
+    name: "Chatime"
+    category: Beverage
+  - id: each-a-cup
+    name: "Each-A-Cup"
+    category: Beverage
+  - id: boost-juice
+    name: "Boost Juice"
+    category: Beverage
+  - id: chatto
+    name: "CHATTO"
+    category: Beverage
+  - id: daboba
+    name: "DABOBA"
+    category: Beverage
+  - id: gloria-jean-s-coffees
+    name: "Gloria Jean's Coffees"
+    category: Beverage
+  - id: oldtown-white-coffee
+    name: "OldTown White Coffee"
+    category: Quick service
+  - id: kenny-rogers-roasters
+    name: "Kenny Rogers Roasters"
+    category: Quick service
+  - id: subway
+    name: "Subway"
+    category: Quick service
+  - id: papparich
+    name: "PappaRich"
+    category: Quick service
+  - id: ayam-penyet-ap
+    name: "Ayam Penyet AP"
+    category: Quick service
+  - id: kyros-kebab
+    name: "Kyros Kebab"
+    category: Quick service
+  - id: hot-roll
+    name: "Hot & Roll"
+    category: Quick service
+  - id: myeongdong-topokki
+    name: "MyeongDong Topokki"
+    category: Quick service
+  - id: sugarbun
+    name: "Sugarbun"
+    category: Quick service
+  - id: i-love-yoo
+    name: "I Love Yoo!"
+    category: Quick service
+  - id: big-apple-donuts-coffee
+    name: "Big Apple Donuts & Coffee"
+    category: Bakery and dessert
+  - id: daily-fresh
+    name: "Daily Fresh"
+    category: Bakery and dessert
+  - id: nelson-s
+    name: "Nelson's"
+    category: Bakery and dessert
+  - id: coolblog
+    name: "COOLBLOG"
+    category: Bakery and dessert
+  - id: baskin-robbins
+    name: "Baskin Robbins"
+    category: Bakery and dessert
+  - id: bonia
+    name: "Bonia"
+    category: Retail
+  - id: vincci
+    name: "Vincci"
+    category: Retail
+  - id: ms-read
+    name: "Ms. Read"
+    category: Retail
+  - id: clara-international
+    name: "Clara International"
+    category: Health and beauty
+  - id: shins
+    name: "SHINS"
+    category: Health and beauty
+  - id: hai-o
+    name: "Hai-O"
+    category: Health and beauty
+  - id: asterspring
+    name: "AsterSpring"
+    category: Health and beauty
+  - id: celmonze
+    name: "Celmonze"
+    category: Health and beauty
+  - id: eye-level
+    name: "Eye Level"
+    category: Education
+  - id: yamaha-music-school
+    name: "Yamaha Music School"
+    category: Education
+  - id: bright-kids
+    name: "Bright Kids"
+    category: Education
+  - id: cambridge-english-for-life
+    name: "Cambridge English For Life"
+    category: Education
+  - id: smart-reader
+    name: "Smart Reader"
+    category: Education
+  - id: pingu-s-english
+    name: "Pingu's English"
+    category: Education
+  - id: dobiqueen
+    name: "dobiQueen"
+    category: Laundry
+  - id: mr-clean
+    name: "Mr.Clean"
+    category: Laundry
+  - id: curves
+    name: "Curves"
+    category: Fitness
+  - id: mail-boxes-etc
+    name: "Mail Boxes Etc"
+    category: Services
+  - id: metro-driving-academy
+    name: "Metro Driving Academy"
+    category: Services
+  - id: zus-coffee
+    name: "ZUS Coffee"
+    category: Benchmark
+  - id: luckin-coffee
+    name: "Luckin Coffee"
+    category: Benchmark
+  - id: chagee
+    name: "Chagee"
+    category: Benchmark
+  - id: starbucks
+    name: "Starbucks"
+    category: Benchmark
+  - id: kfc
+    name: "KFC"
+    category: Benchmark
+  - id: mcdonald-s
+    name: "McDonald's"
+    category: Benchmark
+  - id: pizza-hut
+    name: "Pizza Hut"
+    category: Benchmark
+  - id: burger-king
+    name: "Burger King"
+    category: Benchmark
+  - id: kk-mart
+    name: "KK Mart"
+    category: Benchmark
+  - id: 99-speedmart
+    name: "99 Speedmart"
+    category: Benchmark
+  - id: mynews
+    name: "myNEWS"
+    category: Benchmark

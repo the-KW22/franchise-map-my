@@ -51,3 +51,4 @@ docs/.trash/
 
 # Visual brainstorming scratch
 .superpowers/
+data/triage*.csv
