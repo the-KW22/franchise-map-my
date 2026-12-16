@@ -321,3 +321,152 @@ brands:
     sources:
       - https://www.openstreetmap.org/
       - https://www.thestar.com.my/business/business-news/2022/08/25/dominos-msia-to-join-dominos-international-network
+
+  # Batch 3 (#46). Facts and sources: docs/brand-verification.md (checked 2026-12-16).
+
+  - id: gloria-jeans
+    name: "Gloria Jean's Coffees"
+    category: Beverage
+    description: "Australian-born coffee house chain, run in Malaysia under a local franchise holder."
+    origin: international
+    franchise_model: unit_franchise
+    accepting_franchisees: unknown
+    website: https://www.gloriajeans.com.au/
+    wikidata_id: Q2666365
+    outlet_source: osm:Q2666365
+    sources:
+      - https://www.openstreetmap.org/
+      - https://www.mfa.org.my/?p=13330
+
+  - id: papparich
+    name: PappaRich
+    category: Restaurant & cafe
+    description: "Malaysian kopitiam-style restaurant chain serving local dishes and drinks."
+    origin: local
+    franchise_model: mixed
+    accepting_franchisees: unknown
+    website: https://en.wikipedia.org/wiki/PappaRich
+    wikidata_id: Q95721282
+    outlet_source: osm:Q95721282
+    sources:
+      - https://www.openstreetmap.org/
+      - https://www.mfa.org.my/?p=15381
+
+  - id: baskin-robbins
+    name: Baskin-Robbins
+    category: Bakery & dessert
+    description: "American ice cream chain with parlours and kiosks in Malaysian malls."
+    origin: international
+    franchise_model: mixed
+    accepting_franchisees: unknown
+    website: https://www.baskinrobbins.com.my/
+    wikidata_id: Q584601
+    outlet_source: osm:Q584601
+    sources:
+      - https://www.openstreetmap.org/
+
+  - id: coolblog
+    name: Coolblog
+    category: Beverage
+    description: "Malaysian ice-blended drink and dessert brand selling mainly from kiosks."
+    origin: local
+    franchise_model: mixed
+    accepting_franchisees: "yes"
+    website: https://www.coolblog.com.my/
+    franchise_url: https://www.coolblog.com.my/franchise/
+    franchise_fee_min: 30000
+    initial_capital_min: 130000
+    cost_source_url: https://www.coolblog.com.my/franchise/
+    cost_as_of: 2026-12-16
+    cost_source_type: official
+    cost_quoted_text: "Start-up Cost Start from RM130,000 Franchise Fee RM30,000 per unit"
+    outlet_source: locator:coolblog
+    sources:
+      - https://www.coolblog.com.my/stores/
+      - https://www.coolblog.com.my/franchise/
+
+  - id: i-love-yoo
+    name: I Love Yoo!
+    category: Fast food
+    description: "Malaysian snack chain serving fried dough sticks, soy drinks and light bites."
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://www.iloveyoo.com.my/
+    franchise_url: https://www.iloveyoo.com.my/franchise
+    franchise_fee_min: 50000
+    royalty_pct: 4
+    cost_source_url: https://www.iloveyoo.com.my/franchise
+    cost_as_of: 2026-12-16
+    cost_source_type: official
+    cost_quoted_text: "Franchise fees: RM50,000 for the initial first term of 5 years. The monthly royalty fee is 4% and A&P is 1%"
+    outlet_source: locator:i_love_yoo
+    sources:
+      - https://www.iloveyoo.com.my/outlets
+      - https://www.iloveyoo.com.my/franchise
+
+  - id: vincci
+    name: Vincci
+    category: Retail
+    description: "Malaysian women's shoe and accessory brand of the Padini group."
+    origin: local
+    franchise_model: company_owned
+    accepting_franchisees: unknown
+    website: https://www.padini.com/
+    outlet_source: locator:vincci
+    sources:
+      - https://corporate.padini.com/about-us/our-stores/
+
+  - id: ms-read
+    name: Ms. Read
+    category: Retail
+    description: "Malaysian plus-size fashion brand selling through boutiques and department store counters."
+    origin: local
+    franchise_model: mixed
+    accepting_franchisees: "yes"
+    website: https://msreadshop.com/
+    franchise_url: https://msreadshop.com/pages/franchise-opportunity
+    outlet_source: locator:ms_read
+    sources:
+      - https://msreadshop.com/pages/our-stores
+      - https://msreadshop.com/pages/franchise-opportunity
+
+  - id: asterspring
+    name: AsterSpring
+    category: Health & beauty
+    description: "Malaysian skincare and facial treatment centre chain."
+    origin: local
+    franchise_model: mixed
+    accepting_franchisees: unknown
+    website: https://asterspring.com/
+    outlet_source: locator:asterspring
+    sources:
+      - https://asterspring.com/pages/store-locator
+
+  - id: cambridge-english-for-life
+    name: Cambridge English For Life
+    category: Education
+    description: "Malaysian English language tuition centre franchise for children and adults."
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://cambridgeforlife.org/
+    franchise_url: https://cambridgeforlife.org/franchise
+    outlet_source: locator:cambridge_english
+    sources:
+      - https://cambridgeforlife.org/centres
+      - https://cambridgeforlife.org/franchise
+
+  - id: mail-boxes-etc
+    name: Mail Boxes Etc
+    category: Services
+    description: "Shipping, packing and printing service centres, run in Malaysia under a master franchise."
+    origin: international
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://www.mbe.com.my/
+    franchise_url: http://www.mbe.com.my/franchise_signup
+    outlet_source: locator:mail_boxes_etc
+    sources:
+      - https://www.mbe.com.my/advance_search?state=
+      - http://www.mbe.com.my/franchise_signup
