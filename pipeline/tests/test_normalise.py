@@ -181,6 +181,12 @@ def test_a_brunei_address_is_outside_malaysia_and_never_looked_up():
     assert seen == []
 
 
+def test_jalan_brunei_is_a_street_in_malaysia():
+    g, _ = make_geocoder({})
+    res = normalise([raw("a", address="14G, Jalan Brunei, Off Jalan Pudu, 55100 Kuala Lumpur")], g)
+    assert res.outside_malaysia == 0
+
+
 def test_a_mall_is_found_by_its_name_alone_but_a_chain_branch_is_not():
     g, seen = make_geocoder({"Kluang Mall, Malaysia": (2.03, 103.3)})
     assert g.geocode("Ground Floor, Kluang Mall, Jalan Rambutan, Taman X, Kluang") == Located(

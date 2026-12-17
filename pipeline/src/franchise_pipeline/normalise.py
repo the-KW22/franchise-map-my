@@ -13,7 +13,8 @@ LAT_RANGE = (0.8, 7.6)
 LNG_RANGE = (98.9, 119.6)
 
 
-_NOT_MALAYSIA = re.compile(r"\bbrunei\b", re.I)
+# The country, not a street named after it ("Jalan Brunei" is in Kuala Lumpur).
+_NOT_MALAYSIA = re.compile(r"(?<!jalan )\bbrunei\b", re.I)
 
 
 def in_malaysia(lat: float, lng: float) -> bool:

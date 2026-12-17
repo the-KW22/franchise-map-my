@@ -336,3 +336,50 @@ The site should mark these three as possibly incomplete (not built yet).
 - **AsterSpring:** https://asterspring.com/pages/store-locator , coordinates included, Malaysia entries only. No franchise page found.
 - **Vincci:** https://corporate.padini.com/about-us/our-stores/ ; only Vincci and Vincci Accessories cards in Malaysian states. Vincci is also sold inside Padini Concept Stores, which are not counted. No franchise page found; `company_owned` is **inferred**, not confirmed.
 - **AsterSpring, Baskin-Robbins, PappaRich, Gloria Jean's models** are inferred and `accepting_franchisees: unknown`.
+
+---
+
+# Brand verification, batch 4 (#47)
+
+Checked 2026-12-16. MyeongDong Topokki and DABOBA were picked too but had no usable source; Dave's Deli and LaundryBar replaced them. Sources were found by checking each site's robots.txt and pages directly, not with `pipeline triage`. Counts are what each fetch returned on 2026-12-16, not independent totals.
+
+## Summary
+
+| Brand | Model | Source | Outlets fetched | Coverage |
+|---|---|---|---|---|
+| Celmonze | unit_franchise | `locator:celmonze` | 45 | full list (Malaysia), with coordinates |
+| Daily Fresh | unit_franchise | `locator:daily_fresh` | 68 | the site's list |
+| Nelson's | unit_franchise | `locator:nelsons` | 15 | partial |
+| Ayam Penyet AP | unit_franchise | `locator:ayam_penyet_ap` | 16 | partial (the page claims 45+, including abroad) |
+| Kyros Kebab | unit_franchise | `locator:kyros_kebab` | 4 | the site's list |
+| US Pizza | unit_franchise | `locator:us_pizza` | 71 | full list |
+| Natural Health Farm | mixed | `locator:natural_health_farm` | 30 | NHF-named outlets only |
+| The Manhattan Fish Market | unit_franchise | `locator:manhattan_fish_market` | 9 | the site's list, mall names only |
+| Dave's Deli | unit_franchise | `locator:daves_deli` | 5 | full list, closed outlets and head office skipped |
+| LaundryBar | unit_franchise | `locator:laundrybar` | 568 | the site's list (it claims 850, including abroad) |
+
+Only Celmonze publishes coordinates. The other nine depend on geocoding, which has not been run for them.
+
+## Franchise facts
+
+No fee or capital figures were found on any of these sites' own pages.
+
+- **Celmonze:** franchise programme at https://celmonzesignatureaesthetic.com/be-a-salon-owner/ ; outlets at https://celmonzesignatureaesthetic.com/outlet/ .
+- **Daily Fresh:** kiosks at https://dailyfresh.com.my/ . No franchise page found; `unit_franchise` is **inferred** from third-party franchise lists, `accepting_franchisees: unknown`.
+- **Nelson's:** https://nelsons.com.my/index.php/contact-us/ lists stores and a franchise e-mail address. A few listed names have no address and are skipped.
+- **Ayam Penyet AP:** application form at http://www.ayampenyet-ap.com/franchise/ ; outlets on the home page. Phone numbers are cut.
+- **Kyros Kebab:** the home page describes a franchising programme and lists the outlets.
+- **US Pizza:** https://uspizza.my/franchising/ ; list at https://uspizza.my/store-location/ .
+- **Dave's Deli:** https://www.davesdeli.com.my/franchise ; outlets at https://www.davesdeli.com.my/location .
+- **LaundryBar:** https://laundrybar.com.my/laundrybar-franchise-opportunity/ ; outlets from `https://laundrybar.com.my/wp-json/wp/v2/location`, which also carries phone fields that are never read.
+- **Natural Health Farm:** https://nhf.com.my/eng/locate-us/ also lists independent shops that stock NHF products; those are excluded. No franchise page found; model is **inferred**, `accepting_franchisees: unknown`.
+- **The Manhattan Fish Market:** https://www.manhattanfishmarket.com/malaysia/franchise-requirements/ . The address search uses `/wp-admin/`, which robots.txt disallows, so the store records are read from the WordPress REST API, which has no street address.
+
+## Not verified / left open (batch 4)
+
+- **Senheng:** considered as a replacement, but its site has no franchise page and only an old franchise programme was found.
+- **LaundryBar geocoding:** 25 of its addresses have no postcode, and 568 new addresses will make the next geocoding run much longer (at most one lookup a second).
+- **MyeongDong Topokki, DABOBA:** neither site lists outlets, neither has a Wikidata item (so the OSM fetcher cannot query them), and the Overpass servers were too busy to count them by name.
+- **CHATTO:** `chatto.com.my` disallows all crawling.
+- **SHINS:** the store locator loads by script; its data source was not worked out.
+- Models and outlet counts were not cross-checked against third-party sources.
