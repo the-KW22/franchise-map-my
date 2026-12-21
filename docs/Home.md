@@ -45,6 +45,8 @@ One note per working day in [`log/`](log/), from [the dev log template](template
 - [2026-12-13](log/2026-12-13.md): Milestone 3 live on Vercel, first-paint performance pass, Milestone 4 automation (PR #64), Milestone 5 brand pages and costs (PR #65), Milestone 6 area pages (PR #66)
 - [2026-12-14](log/2026-12-14.md): geocoding recovery (#67, #71), approximate pins, sample data deleted
 - [2026-12-16](log/2026-12-16.md): FamilyMart range retry (#75), site rebuilt
+- [2026-12-18](log/2026-12-18.md): batch 4 (PR #79), batch 5 work
+- [2026-12-21](log/2026-12-21.md): Milestone 7 done (PR #80), failed weekly run, deploy after a partial run
 
 ## Raw sessions
 Unedited records of a working session (observations, mistakes, decisions), kept in [`raw/`](raw/). Facts worth keeping are copied ("ingested") into the notes above, and each raw note lists where.
@@ -56,6 +58,7 @@ Unedited records of a working session (observations, mistakes, decisions), kept 
 - [2026-12-13: Milestone 5, brand pages and costs](raw/2026-12-13-m5-brand-pages-session.md)
 - [2026-12-13: Milestone 6, area pages](raw/2026-12-13-m6-area-pages-session.md)
 - [2026-12-14: geocoding recovery, sample-data cleanup and FamilyMart](raw/2026-12-14-geocoding-and-cleanup-session.md)
+- [2026-12-21: Milestone 7 brand batches and the failed weekly run](raw/2026-12-21-m7-batches-and-weekly-run-session.md)
 
 ## Specs and plans (Superpowers)
 When the Superpowers plugin is on, design docs go in [`superpowers/specs/`](superpowers/specs/) and implementation plans in [`superpowers/plans/`](superpowers/plans/), one file per issue: `YYYY-MM-DD-<issue#>-<name>.md`.
