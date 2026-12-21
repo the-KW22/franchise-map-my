@@ -8,9 +8,9 @@ from franchise_pipeline import cli, deploy_hook, runner
 HOOK = "https://api.vercel.com/v1/integrations/deploy/prj_x/secrettoken"
 
 
-def test_only_a_fully_successful_run_deploys():
+def test_a_run_with_at_least_one_good_brand_deploys():
     assert deploy_hook.should_deploy("success")
-    assert not deploy_hook.should_deploy("partial")
+    assert deploy_hook.should_deploy("partial")
     assert not deploy_hook.should_deploy("failed")
 
 
@@ -51,9 +51,18 @@ def test_cli_deploys_after_success_and_writes_summary(monkeypatch, tmp_path):
 
 
 @respx.mock
-def test_cli_does_not_deploy_after_a_skipped_brand(monkeypatch, tmp_path):
+def test_cli_deploys_after_a_skipped_brand_but_stays_red(monkeypatch, tmp_path):
     route = respx.post(HOOK).mock(return_value=httpx.Response(201))
     res, summary = _run(monkeypatch, tmp_path, {"a": {"status": "ok"}, "b": {"status": "skipped"}})
+    assert res.exit_code == 1 and route.call_count == 1 and "triggered" in summary
+
+
+@respx.mock
+def test_cli_does_not_deploy_when_every_brand_failed(monkeypatch, tmp_path):
+    route = respx.post(HOOK).mock(return_value=httpx.Response(201))
+    res, summary = _run(
+        monkeypatch, tmp_path, {"a": {"status": "failed"}, "b": {"status": "skipped"}}
+    )
     assert res.exit_code == 1 and route.call_count == 0 and "not triggered" in summary
 
 
