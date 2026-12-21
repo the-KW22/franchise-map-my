@@ -11,7 +11,7 @@ on:
         required: false
         default: ""
       deploy:
-        description: "Rebuild the site after a fully successful run"
+        description: "Rebuild the site after a run where at least one brand merged"
         type: boolean
         default: true
 

@@ -137,7 +137,7 @@ def run_cmd(
     trigger: str = typer.Option("manual", help="manual or schedule"),
     summary_file: Path = SummaryOpt,
     deploy: bool = typer.Option(
-        False, "--deploy", help="Call VERCEL_DEPLOY_HOOK_URL if every brand succeeded."
+        False, "--deploy", help="Call VERCEL_DEPLOY_HOOK_URL if at least one brand merged."
     ),
 ):
     """The whole pipeline for the chosen brands. Exits 1 if any brand failed or was skipped."""
@@ -148,7 +148,7 @@ def run_cmd(
     note = ""
     if deploy:
         if not deploy_hook.should_deploy(report.overall_status(results)):
-            note = "Site rebuild: not triggered (the run was not fully successful)."
+            note = "Site rebuild: not triggered (no brand merged)."
         elif not settings.deploy_hook_url:
             note = "Site rebuild: not triggered (VERCEL_DEPLOY_HOOK_URL is not set)."
         else:

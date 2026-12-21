@@ -34,7 +34,7 @@ uv run pipeline run --deploy --summary-file out.txt   # also write the report to
 uv run pipeline report [run-id]                       # print a saved report
 uv run pipeline triage ../data/candidates.yaml        # franchise/locator links, Wikidata, OSM count, ATP spiders -> data/triage.csv (git-ignored)
 ```
-`run` exits 1 if any brand failed or was skipped by the safety rule (0 rows, or under 70% of the last good run), so the scheduled job turns red. With `--deploy` it then calls `VERCEL_DEPLOY_HOOK_URL`, but only when **every** brand succeeded (a partial run leaves the site as it was). The hook URL is a secret and is never printed.
+`run` exits 1 if any brand failed or was skipped by the safety rule (0 rows, or under 70% of the last good run), so the scheduled job turns red. With `--deploy` it then calls `VERCEL_DEPLOY_HOOK_URL`, when at least one brand merged. A brand that failed or was skipped keeps its old rows, so a partial run still rebuilds, and the job stays red to show which brands need a local run. The hook URL is a secret and is never printed.
 
 ## Weekly run on GitHub Actions
 [`.github/workflows/pipeline.yml`](../.github/workflows/pipeline.yml) runs `pipeline run --deploy` every Monday 03:00 MYT (Sunday 19:00 UTC; GitHub may start it a few minutes late). The run report appears in the job summary, and the job turns red if any brand failed or was skipped.

@@ -1,4 +1,4 @@
-"""Step 6: after a fully successful run, ask Vercel to rebuild the site (a deploy hook is a secret URL)."""
+"""Step 6: after a run where at least one brand merged, ask Vercel to rebuild the site (a deploy hook is a secret URL)."""
 
 from __future__ import annotations
 
@@ -8,8 +8,9 @@ from .config import USER_AGENT
 
 
 def should_deploy(status: str) -> bool:
-    """Only a run where every brand merged OK counts; partial and failed runs leave the site alone."""
-    return status == "success"
+    """Rebuild after a success or a partial run. A brand that failed or was skipped keeps its old rows
+    (nothing is closed on a failed run), so the site is still correct; only a run with no good brand skips it."""
+    return status in ("success", "partial")
 
 
 def trigger(url: str, client: httpx.Client | None = None) -> None:

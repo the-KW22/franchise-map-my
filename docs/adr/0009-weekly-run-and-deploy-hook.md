@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted   # decision 2 superseded by ADR-0013
 date: 2026-12-13
 issue: "#35, #36, #37"
 ---
