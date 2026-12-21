@@ -383,3 +383,53 @@ No fee or capital figures were found on any of these sites' own pages.
 - **CHATTO:** `chatto.com.my` disallows all crawling.
 - **SHINS:** the store locator loads by script; its data source was not worked out.
 - Models and outlet counts were not cross-checked against third-party sources.
+
+
+# Brand verification, batch 5 (#48)
+
+Checked 2026-12-18. Nine brands, not ten: most of the old shortlist could not be used (below), so this batch is the four benchmarks from All the Places (ATP) plus the five brands that had a usable franchise story and outlet list. Sites were checked directly (robots.txt, then pages), not with `pipeline triage`. Counts are from a live fetch on 2026-12-18.
+
+## Summary
+
+| Brand | Model | Source | Outlets fetched | Coverage |
+|---|---|---|---|---|
+| KFC (benchmark) | master_franchise_only | `atp:kfc_my` | 759 | ATP run |
+| McDonald's (benchmark) | mixed | `atp:mcdonalds_my` | 738 | ATP run |
+| Pizza Hut (benchmark) | master_franchise_only | `atp:pizza_hut_my` | 457 | ATP run |
+| Burger King (benchmark) | master_franchise_only | `atp:burger_king_my` | 184 | ATP run |
+| Wash Studio | unit_franchise | `locator:wash_studio` | 45 | the site's list, with coordinates |
+| Texas Chicken (benchmark) | master_franchise_only | `locator:texas_chicken` | 112 | the site's list |
+| Nando's (benchmark) | master_franchise_only | `atp:nandos_my` | 82 | ATP run |
+| Tyreplus | unit_franchise | `atp:tyreplus_my` | 135 | ATP run |
+| Mister Minit | unit_franchise | `atp:mister_minit_asia_pacific` (country MY) | 18 | ATP run |
+
+KFC, McDonald's, Pizza Hut, Burger King, Nando's and Tyreplus come with coordinates; Wash Studio does too. Texas Chicken has none, so its 112 addresses wait for geocoding, which has not been run. Wikidata ids were looked up through the Wikidata API, not typed from memory.
+
+## Franchise facts
+
+All four benchmark chains and Nando's and Texas Chicken are kept as competition on the map, so `accepting_franchisees` is `unknown` for them rather than "no": no franchisor page saying so was found.
+
+- **KFC, Pizza Hut:** run in Malaysia by QSR Brands (controlled by Johor Corporation) under a master franchise: https://www.wattagnet.com/top-poultry-companies/company/qsr-brands-m-holdings-sdn-bhd , https://qsrbrands.com/restaurants/ . A takeover of QSR Brands is reported in late 2026; no ownership change is recorded here.
+- **McDonald's:** a developmental licensee (Lionhorn) has run Malaysia since 2016: https://www.nst.com.my/amp/business/nation/2016/12/193962/mcdonalds-announces-new-developmental-licensee-msia-singapore . mcdonalds.com.my also hosts a franchise booklet (https://mcdonalds.com.my/others/10621_Franchise_Booklet_Rivision_01.pdf , not read), so the model is `mixed`.
+- **Burger King:** master franchisee Cosmo Restaurants (reported 2012-2015; later ownership not confirmed): https://www.mfa.org.my/?p=2441 .
+- **Texas Chicken:** Envictus holds the master franchise (renewed 2022): https://thesun.my/business/envictus-secures-renewal-of-texas-chicken-malaysia-franchise-rights-xa9266303/ . The page robots.txt allows `/locations`.
+- **Nando's:** Nando's Chickenland Malaysia holds the master franchise (a trade-press profile): https://www.foodbeverage-outlook.com/restaurants-outlets/nandos-malaysia-the-thrill-of-the-grill .
+- **Wash Studio:** franchise page https://www.washstudiolaundry.com.my/laundry-franchise/ ; stores from https://www.washstudiolaundry.com.my/store-locators/ . The WP Store Locator records only carry the owner's business name (often a person), so each store's own page is read for address and coordinates and the outlet is named by place; 45 page requests per run.
+- **Tyreplus:** Michelin's franchise network, introduced to Malaysia in 2009: https://paultan.org/2014/07/08/michelin-tyreplus/ . Michelin reported 54 outlets in 2019; ATP lists 135 Malaysian rows, probably including independent dealers, so the count is not checked.
+- **Mister Minit:** franchise terms found only for Singapore and Australia; Malaysia is the 18 rows ATP lists for it. The model is **inferred**.
+
+## Not verified / left open (batch 5)
+
+The old shortlist is mostly used up. These could not be added:
+
+- **Each-A-Cup, Hot & Roll, Clara International, Mr.Clean, Metro Driving Academy, Pingu's English:** no official site found (guessed domains do not resolve; Pingu's English times out). Nothing here has a franchise page or outlet list.
+- **Hai-O:** the site now redirects to Beshom, a direct-selling company; no franchise route found.
+- **Bright Kids:** `brightkids.com.my` is a book shop, not the school.
+- **Gintell:** the store locator page only shows a login form.
+- **Tutti Frutti:** the home page loads its outlets through `/wp-admin/admin-ajax.php`, which was not requested.
+- **Yamaha Music School, Smart Reader, Kenny Rogers Roasters, Gloria Jean's:** see the batch 3 notes.
+- **Senheng, Sausage Sizzle:** see batch 4 and `brand-candidates.md`; Sausage Sizzle's site was not found.
+- **Mathnasium:** the Malaysian site fails its TLS certificate check.
+- **ZUS, Luckin, Chagee, Starbucks, KK Mart, 99 Speedmart, myNEWS:** left in `candidates.yaml` as later benchmarks; not part of #48.
+- Texas Chicken addresses are the site's lower-case text re-capitalised (so "Sg", "Ta'Zim") and some lack a street number.
+

@@ -7,8 +7,8 @@ from franchise_pipeline.config import REPO_ROOT
 
 def test_real_brands_file_is_valid():
     brands = load_brands(REPO_ROOT / "data" / "brands.yaml")
-    assert len(brands) == 40
-    assert len({b.id for b in brands}) == 40
+    assert len(brands) == 49
+    assert len({b.id for b in brands}) == 49
 
 
 def base(**kw):
