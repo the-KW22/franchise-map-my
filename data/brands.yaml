@@ -603,3 +603,129 @@ brands:
     sources:
       - https://laundrybar.com.my/wp-json/wp/v2/location
       - https://laundrybar.com.my/laundrybar-franchise-opportunity/
+
+  - id: kfc
+    name: "KFC"
+    category: Fast food
+    description: "American fried chicken chain. In Malaysia it is run under a master franchise by QSR Brands, a Johor Corporation company. Kept as a benchmark."
+    origin: international
+    franchise_model: master_franchise_only
+    accepting_franchisees: unknown
+    website: https://www.kfc.com.my/
+    wikidata_id: Q524757
+    outlet_source: atp:kfc_my
+    sources:
+      - https://github.com/alltheplaces/alltheplaces/blob/master/locations/spiders/kfc_my.py
+      - https://www.wattagnet.com/top-poultry-companies/company/qsr-brands-m-holdings-sdn-bhd
+
+  - id: mcdonalds
+    name: "McDonald's"
+    category: Fast food
+    description: "American burger chain. In Malaysia a developmental licensee (Lionhorn) has run it since 2016. Kept as a benchmark."
+    origin: international
+    franchise_model: mixed
+    accepting_franchisees: unknown
+    website: https://www.mcdonalds.com.my/
+    wikidata_id: Q38076
+    outlet_source: atp:mcdonalds_my
+    sources:
+      - https://github.com/alltheplaces/alltheplaces/blob/master/locations/spiders/mcdonalds_my.py
+      - https://www.nst.com.my/amp/business/nation/2016/12/193962/mcdonalds-announces-new-developmental-licensee-msia-singapore
+
+  - id: pizza-hut
+    name: "Pizza Hut"
+    category: Fast food
+    description: "American pizza chain. In Malaysia it is run by QSR Brands under a franchise from Yum! Brands. Kept as a benchmark."
+    origin: international
+    franchise_model: master_franchise_only
+    accepting_franchisees: unknown
+    website: https://www.pizzahut.com.my/
+    wikidata_id: Q191615
+    outlet_source: atp:pizza_hut_my
+    sources:
+      - https://github.com/alltheplaces/alltheplaces/blob/master/locations/spiders/pizza_hut_my.py
+      - https://qsrbrands.com/restaurants/
+
+  - id: burger-king
+    name: "Burger King"
+    category: Fast food
+    description: "American burger chain. In Malaysia it is run through a master franchisee, Cosmo Restaurants. Kept as a benchmark."
+    origin: international
+    franchise_model: master_franchise_only
+    accepting_franchisees: unknown
+    website: https://www.burgerking.com.my/
+    wikidata_id: Q177054
+    outlet_source: atp:burger_king_my
+    sources:
+      - https://github.com/alltheplaces/alltheplaces/blob/master/locations/spiders/burger_king_my.py
+      - https://www.mfa.org.my/?p=2441
+
+  - id: wash-studio
+    name: Wash Studio
+    category: Laundry
+    description: "Malaysian self-service laundry chain that sells franchises."
+    origin: local
+    franchise_model: unit_franchise
+    accepting_franchisees: "yes"
+    website: https://www.washstudiolaundry.com.my/
+    franchise_url: https://www.washstudiolaundry.com.my/laundry-franchise/
+    outlet_source: locator:wash_studio
+    sources:
+      - https://www.washstudiolaundry.com.my/store-locators/
+      - https://www.washstudiolaundry.com.my/laundry-franchise/
+
+  - id: texas-chicken
+    name: Texas Chicken
+    category: Fast food
+    description: "American fried chicken chain. In Malaysia Envictus holds the master franchise (renewed in 2022). Kept as a benchmark."
+    origin: international
+    franchise_model: master_franchise_only
+    accepting_franchisees: unknown
+    website: https://malaysia.texaschicken.com/
+    outlet_source: locator:texas_chicken
+    sources:
+      - https://malaysia.texaschicken.com/locations
+      - https://thesun.my/business/envictus-secures-renewal-of-texas-chicken-malaysia-franchise-rights-xa9266303/
+
+  - id: nandos
+    name: "Nando's"
+    category: Restaurant & cafe
+    description: "South African peri-peri chicken chain. In Malaysia Nando's Chickenland Malaysia holds the master franchise. Kept as a benchmark."
+    origin: international
+    franchise_model: master_franchise_only
+    accepting_franchisees: unknown
+    website: https://www.nandos.com.my/
+    wikidata_id: Q3472954
+    outlet_source: atp:nandos_my
+    sources:
+      - https://github.com/alltheplaces/alltheplaces/blob/master/locations/spiders/nandos_my.py
+      - https://www.foodbeverage-outlook.com/restaurants-outlets/nandos-malaysia-the-thrill-of-the-grill
+
+  - id: tyreplus
+    name: Tyreplus
+    category: Services
+    description: "Michelin's franchise network of tyre shops, introduced to Malaysia in 2009."
+    origin: international
+    franchise_model: unit_franchise
+    accepting_franchisees: unknown
+    wikidata_id: Q110959120
+    outlet_source: atp:tyreplus_my
+    sources:
+      - https://github.com/alltheplaces/alltheplaces/blob/master/locations/spiders/tyreplus_my.py
+      - https://paultan.org/2014/07/08/michelin-tyreplus/
+
+  - id: mister-minit
+    name: Mister Minit
+    category: Services
+    description: "Shoe repair and key cutting chain; the Asia Pacific franchise system also covers Malaysia."
+    origin: international
+    franchise_model: unit_franchise
+    accepting_franchisees: unknown
+    wikidata_id: Q1939269
+    outlet_source: atp:mister_minit_asia_pacific
+    options:
+      country: MY
+    sources:
+      - https://github.com/alltheplaces/alltheplaces/blob/master/locations/spiders/mister_minit_asia_pacific.py
+      - https://insideretail.asia/?p=20203
+
